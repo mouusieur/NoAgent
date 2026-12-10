@@ -89,7 +89,6 @@
         }
       ],
       "icon": "build/icon.ico",
-      "publisherName": "mouusieur",
       "requestedExecutionLevel": "asInvoker"
     },
     "nsis": {
