@@ -104,8 +104,12 @@
       "installerHeaderIcon": "build/icon.ico",
       "license": "LICENSE",
       "deleteAppDataOnUninstall": false,
-      "runAfterFinish": true
+      "runAfterFinish": true,
+      "artifactName": "NoAgent-Setup-${version}.${ext}"
     },
-    "publish": null
+    "publish": null,
+    "portable": {
+      "artifactName": "NoAgent-Portable-${version}.${ext}"
+    }
   }
 }
