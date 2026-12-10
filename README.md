@@ -63,12 +63,14 @@ Style néo-brutaliste arrondi : bordures franches, ombres décalées, coins gén
 
 ## Installation (Windows)
 
-1. Ouvrez l'onglet **Actions** du dépôt, choisissez le dernier build vert « Build Windows (NoAgent) », puis téléchargez l'artefact **noagent-windows**.
-2. Il contient deux fichiers :
-   - un `.exe` d'**installation** (choix du dossier, raccourcis bureau et menu Démarrer, désinstallation) ;
-   - un `.exe` **portable** (sans installation).
+**[Télécharger la pré-version v0.1.0-beta.1](https://github.com/mouusieur/NoAgent/releases/tag/v0.1.0-beta.1)** : page des releases GitHub, fichiers `.exe` joints.
+
+1. Ouvrez la page de la release et téléchargez le `.exe` d'**installation** (choix du dossier, raccourcis bureau et menu Démarrer, désinstallation).
+2. Le `.exe` **portable** (sans installation) est joint à la même release.
 3. Windows SmartScreen peut afficher un avertissement : l'application n'est pas signée. Cliquez sur **Informations complémentaires → Exécuter quand même** si vous faites confiance à ce build.
 4. Au premier lancement : **Fournisseurs** → activez Ollama (si installé) ou OVHcloud → **Tester**. Aucune clé à saisir.
+
+Pré-version : l'installeur n'a pas encore été testé sur Windows.
 
 ## Démarrage rapide (développeurs)
 
