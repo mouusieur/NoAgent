@@ -1,0 +1,113 @@
+{
+  "version": "2026.12.10",
+  "generatedAt": "2026-12-10",
+  "providers": [
+    {
+      "id": "groq",
+      "name": "Groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "keyRequired": true,
+      "keyUrl": "https://console.groq.com/keys",
+      "rpm": 30,
+      "rpd": 1000,
+      "suggestedModels": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+      "note": "Palier gratuit sans carte. Quotas indicatifs : 30 RPM, 1 000 RPD, 200 K tokens/jour par modèle.",
+      "tier": "free",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "keyRequired": true,
+      "keyUrl": "https://openrouter.ai/keys",
+      "rpm": 20,
+      "rpd": 50,
+      "modelFilter": ":free",
+      "suggestedModels": ["openai/gpt-oss-120b:free", "google/gemma-4-31b-it:free"],
+      "note": "Modèles suffixés :free, sans carte. 50 req/jour, 1 000 après 10 $ de crédit acheté. Certains sont saturés (429).",
+      "tier": "free",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "gemini",
+      "name": "Google AI Studio",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "keyRequired": true,
+      "keyUrl": "https://aistudio.google.com/apikey",
+      "suggestedModels": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+      "note": "Clé AI Studio gratuite. Les données du palier gratuit peuvent servir à l'amélioration des produits Google.",
+      "tier": "free",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Workers AI",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1",
+      "keyRequired": true,
+      "requiresAccountId": true,
+      "keyUrl": "https://dash.cloudflare.com/profile/api-tokens",
+      "suggestedModels": ["@cf/openai/gpt-oss-120b"],
+      "note": "Allocation gratuite quotidienne (10 K neurones/jour). Nécessite l'ID de compte et un jeton API.",
+      "tier": "free",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "keyRequired": true,
+      "keyUrl": "https://cloud.cerebras.ai/",
+      "rpm": 5,
+      "suggestedModels": ["gpt-oss-120b", "qwen-3.8-27b"],
+      "note": "Plus de palier gratuit permanent : 5 $ de crédit d'essai (carte vérifiée), valables 30 jours.",
+      "tier": "trial",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral AI",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "keyRequired": true,
+      "keyUrl": "https://console.mistral.ai/api-keys",
+      "suggestedModels": ["mistral-large-latest", "mistral-small-latest"],
+      "note": "L'API exige une facturation activée. Désactivé par défaut.",
+      "tier": "paid",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama (local)",
+      "baseUrl": "http://localhost:11434/v1",
+      "local": true,
+      "keyRequired": false,
+      "suggestedModels": ["gpt-oss:20b", "qwen3:8b"],
+      "note": "100 % local, sans clé, sans limite de requêtes. Il faut installer Ollama et tirer un modèle (ollama pull).",
+      "tier": "local",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio (local)",
+      "baseUrl": "http://localhost:1234/v1",
+      "local": true,
+      "keyRequired": false,
+      "suggestedModels": [],
+      "note": "Serveur local OpenAI-compatible de LM Studio. Activer le serveur dans l'application.",
+      "tier": "local",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "llm7",
+      "name": "LLM7 (anonyme)",
+      "baseUrl": "https://api.llm7.io/v1",
+      "keyRequired": false,
+      "anonymousKey": "unused",
+      "rpm": 30,
+      "suggestedModels": ["gpt-4.1-nano-2025-04-14"],
+      "note": "Sans clé : clé anonyme « unused », 30 RPM. Passagerelle tierce : lire ses conditions avant un usage sensible.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    }
+  ]
+}
