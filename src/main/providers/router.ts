@@ -12,11 +12,10 @@ export interface ResolvedProvider {
   model: string
 }
 
-/** Accès aux réglages et aux secrets, injecté pour rester testable. */
+/** Accès aux réglages et aux compteurs, injecté pour rester testable. */
 export interface ProviderEnvironment {
   catalog(): ProviderDef[]
-  settingsFor(id: string): { enabled: boolean; model: string; accountId?: string } | undefined
-  keyFor(id: string): string | undefined
+  settingsFor(id: string): { enabled: boolean; model: string } | undefined
   usage(): Record<string, { day: string; count: number }>
   saveUsage(id: string, usage: { day: string; count: number }): void
 }
@@ -59,17 +58,10 @@ export class ProviderRouter {
     for (const def of this.env.catalog()) {
       const s = this.env.settingsFor(def.id)
       if (!s || !s.enabled || !s.model) continue
-      const key = this.env.keyFor(def.id) ?? def.anonymousKey
-      if (def.keyRequired && !key) continue
-      if (def.requiresAccountId && !s.accountId) continue
-      const baseUrl = def.requiresAccountId
-        ? def.baseUrl.replace('{accountId}', encodeURIComponent(s.accountId ?? ''))
-        : def.baseUrl
-      out.push({ def, baseUrl, apiKey: key, model: s.model })
+      out.push({ def, baseUrl: def.baseUrl, apiKey: def.anonymousKey, model: s.model })
     }
-    // Local d'abord (illimité), puis gratuit, puis le reste.
-    const rank = (d: ProviderDef) => (d.local ? 0 : d.tier === 'free' || d.tier === 'anonymous' ? 1 : 2)
-    return out.sort((a, b) => rank(a.def) - rank(b.def))
+    // Local d'abord (illimité), puis anonyme (quotas publics).
+    return out.sort((a, b) => (a.def.local ? 0 : 1) - (b.def.local ? 0 : 1))
   }
 
   status(): ProviderStatus[] {
@@ -81,8 +73,6 @@ export class ProviderRouter {
         name: def.name,
         enabled: s?.enabled ?? false,
         model: s?.model ?? '',
-        accountId: s?.accountId,
-        hasKey: Boolean(this.env.keyFor(def.id)),
         cooldownUntil: st.cooldownUntil && st.cooldownUntil > this.now() ? st.cooldownUntil : undefined,
         lastError: st.lastError,
         requestsToday: st.daily.count,
@@ -92,7 +82,7 @@ export class ProviderRouter {
     })
   }
 
-  /** Réinitialise la pause et l'erreur d'un fournisseur (après changement de clé, par ex.). */
+  /** Réinitialise la pause et l'erreur d'un fournisseur. */
   reset(id: string): void {
     this.state.delete(id)
   }
@@ -108,7 +98,7 @@ export class ProviderRouter {
     const all = this.candidates()
     if (all.length === 0) {
       throw new ProviderError(
-        'Aucun fournisseur disponible. Ajoutez une clé gratuite (ou activez Ollama / LM Studio) dans l’onglet Fournisseurs.',
+        'Aucun fournisseur disponible. Activez un fournisseur sans clé dans l’onglet Fournisseurs (Ollama et LM Studio sont locaux et illimités).',
         undefined,
         undefined,
         'auth'
@@ -166,7 +156,7 @@ export class ProviderRouter {
         }
         if (err.kind === 'auth') {
           st.authFailed = true
-          opts.onFallback?.(provider, 'clé refusée')
+          opts.onFallback?.(provider, 'accès refusé')
           continue
         }
         if (err.kind === 'server' || err.kind === 'network') {

@@ -14,7 +14,7 @@ import { htmlToText } from '../src/main/tools/web-tools'
 import { detectPort } from '../src/main/tools/process-manager'
 import { _testing } from '../src/main/tools/fs-tools'
 
-const tmp = () => mkdtempSync(join(tmpdir(), 'cairn-test-'))
+const tmp = () => mkdtempSync(join(tmpdir(), 'noagent-test-'))
 initPaths({ resources: join(process.cwd(), 'resources'), userData: tmp() })
 
 test('SKILL.md : frontmatter valide et corps extrait', () => {

@@ -2,7 +2,7 @@
 name: fix-failing-tests
 description: Diagnostique et corrige des tests qui échouent (unitaires, intégration, typage) de façon méthodique, sans modifier les tests pour les faire passer à tort. Utiliser quand une commande de test ou de build échoue.
 metadata:
-  author: cairn
+  author: noagent
   version: "1.0"
 ---
 

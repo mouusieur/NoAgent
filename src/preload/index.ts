@@ -1,6 +1,6 @@
 // Pont sécurisé : expose uniquement l'API typée (contextIsolation activé, pas de Node dans le renderer).
 import { contextBridge, ipcRenderer } from 'electron'
-import type { CairnApi } from '@shared/api'
+import type { NoAgentApi } from '@shared/api'
 import type { AgentEvent, ProcessInfo } from '@shared/types'
 
 const subscribe = <T>(channel: string, cb: (payload: T) => void) => {
@@ -9,7 +9,7 @@ const subscribe = <T>(channel: string, cb: (payload: T) => void) => {
   return () => ipcRenderer.removeListener(channel, listener)
 }
 
-const api: CairnApi = {
+const api: NoAgentApi = {
   app: { info: () => ipcRenderer.invoke('app:info') },
   window: {
     minimize: () => ipcRenderer.send('window:minimize'),
@@ -18,14 +18,12 @@ const api: CairnApi = {
   },
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),
-    update: (patch) => ipcRenderer.invoke('settings:update', patch),
-    setBraveKey: (key) => ipcRenderer.invoke('settings:set-brave-key', key)
+    update: (patch) => ipcRenderer.invoke('settings:update', patch)
   },
   providers: {
     catalog: () => ipcRenderer.invoke('providers:catalog'),
     list: () => ipcRenderer.invoke('providers:list'),
     update: (id, patch) => ipcRenderer.invoke('providers:update', id, patch),
-    setKey: (id, key) => ipcRenderer.invoke('providers:set-key', id, key),
     models: (id) => ipcRenderer.invoke('providers:models', id),
     test: (id) => ipcRenderer.invoke('providers:test', id)
   },
@@ -74,4 +72,4 @@ const api: CairnApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('cairn', api)
+contextBridge.exposeInMainWorld('noagent', api)

@@ -102,7 +102,7 @@ export class SkillsManager implements SkillService {
   async install(repoInput: string): Promise<string> {
     const { owner, repo, subpath } = parseRepoRef(repoInput)
     const zip = new AdmZip(await this.fetchZip(owner, repo))
-    const tmp = mkdtempSync(join(tmpdir(), 'cairn-skill-'))
+    const tmp = mkdtempSync(join(tmpdir(), 'noagent-skill-'))
     try {
       zip.extractAllTo(tmp, true)
       const top = readdirSync(tmp).find((d) => statSync(join(tmp, d)).isDirectory())

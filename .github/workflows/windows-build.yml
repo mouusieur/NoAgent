@@ -1,4 +1,4 @@
-name: Build Windows (Cairn)
+name: Build Windows (NoAgent)
 
 on:
   push:
@@ -59,7 +59,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cairn-windows
+          name: noagent-windows
           path: |
             release/*.exe
             release/*.blockmap

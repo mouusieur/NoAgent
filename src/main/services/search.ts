@@ -1,4 +1,4 @@
-// Recherche web configurable : Brave Search API (clé gratuite) ou instance SearXNG (auto-hébergée).
+// Recherche web sans clé : instance SearXNG que l'utilisateur héberge ou choisit (aucun compte requis).
 
 export interface SearchResult {
   title: string
@@ -7,27 +7,13 @@ export interface SearchResult {
 }
 
 export async function webSearch(opts: {
-  provider: 'none' | 'brave' | 'searxng'
+  provider: 'none' | 'searxng'
   endpoint?: string
-  braveKey?: string
   query: string
   limit: number
 }): Promise<SearchResult[]> {
-  if (opts.provider === 'brave') {
-    if (!opts.braveKey) throw new Error('Clé Brave Search absente (Réglages → Recherche web)')
-    const url = new URL('https://api.search.brave.com/res/v1/web/search')
-    url.searchParams.set('q', opts.query)
-    url.searchParams.set('count', String(opts.limit))
-    const res = await fetch(url, {
-      headers: { Accept: 'application/json', 'X-Subscription-Token': opts.braveKey },
-      signal: AbortSignal.timeout(20_000)
-    })
-    if (!res.ok) throw new Error(`Brave Search HTTP ${res.status}`)
-    const json = (await res.json()) as { web?: { results?: Array<{ title: string; url: string; description?: string }> } }
-    return (json.web?.results ?? []).slice(0, opts.limit).map((r) => ({ title: r.title, url: r.url, snippet: stripTags(r.description ?? '') }))
-  }
   if (opts.provider === 'searxng') {
-    if (!opts.endpoint) throw new Error('URL SearXNG non configurée')
+    if (!opts.endpoint) throw new Error('URL SearXNG non configurée (Réglages → Recherche web)')
     const url = new URL('/search', opts.endpoint)
     url.searchParams.set('q', opts.query)
     url.searchParams.set('format', 'json')

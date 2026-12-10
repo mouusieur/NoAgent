@@ -16,7 +16,7 @@ export const VIEWS: Array<{ id: View; label: string; icon: typeof Cpu }> = [
 ]
 
 export function Mark({ size = 22 }: { size?: number }) {
-  // Logo : trois pierres empilées (un cairn), en couleurs de l'app.
+  // Logo : trois pierres empilées (un noagent), en couleurs de l'app.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
       <rect x="7" y="20" width="18" height="7" rx="3.5" fill="#FF5B2E" stroke="#111" strokeWidth="2" />
@@ -31,17 +31,17 @@ export function Titlebar({ version }: { version: string }) {
     <div className="titlebar">
       <div className="brand">
         <Mark />
-        <span>Cairn</span>
-        <small>v{version} · codename NoAgent</small>
+        <span>NoAgent</span>
+        <small>v{version}</small>
       </div>
       <div className="win-controls">
-        <button className="win-btn" aria-label="Réduire" onClick={() => window.cairn.window.minimize()}>
+        <button className="win-btn" aria-label="Réduire" onClick={() => window.noagent.window.minimize()}>
           <Minus size={15} />
         </button>
-        <button className="win-btn" aria-label="Agrandir" onClick={() => window.cairn.window.toggleMaximize()}>
+        <button className="win-btn" aria-label="Agrandir" onClick={() => window.noagent.window.toggleMaximize()}>
           <Square size={12} />
         </button>
-        <button className="win-btn close" aria-label="Fermer" onClick={() => window.cairn.window.close()}>
+        <button className="win-btn close" aria-label="Fermer" onClick={() => window.noagent.window.close()}>
           <X size={16} />
         </button>
       </div>

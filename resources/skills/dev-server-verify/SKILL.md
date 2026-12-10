@@ -2,7 +2,7 @@
 name: dev-server-verify
 description: Lance un serveur de développement ou une API en arrière-plan et vérifie qu'il répond correctement (statut HTTP, contenu, logs sans erreur). Utiliser après toute modification d'une application web ou d'une API.
 metadata:
-  author: cairn
+  author: noagent
   version: "1.0"
 ---
 

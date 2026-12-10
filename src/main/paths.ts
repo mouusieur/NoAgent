@@ -2,7 +2,7 @@
 import { join } from 'node:path'
 
 let resourceRoot = process.cwd()
-let userRoot = join(process.cwd(), '.cairn-data')
+let userRoot = join(process.cwd(), '.noagent-data')
 
 export function initPaths(opts: { resources: string; userData: string }): void {
   resourceRoot = opts.resources

@@ -2,7 +2,7 @@
 name: web-app-scaffold
 description: Crée un projet web moderne (site vitrine, SPA, petite API) de façon reproductible, avec build vérifié. Utiliser pour toute demande « crée un site / une appli / un prototype ».
 metadata:
-  author: cairn
+  author: noagent
   version: "1.0"
 ---
 

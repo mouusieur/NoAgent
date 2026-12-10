@@ -13,7 +13,7 @@ export function SkillsView() {
   const [log, setLog] = useState<string | null>(null)
   const [viewing, setViewing] = useState<{ name: string; text: string } | null>(null)
 
-  const load = () => void window.cairn.skills.list().then(setSkills)
+  const load = () => void window.noagent.skills.list().then(setSkills)
   useEffect(load, [])
 
   const install = async (ref: string) => {
@@ -21,7 +21,7 @@ export function SkillsView() {
     setBusy(true)
     setLog('Téléchargement depuis GitHub…')
     try {
-      setLog(await window.cairn.skills.install(ref.trim()))
+      setLog(await window.noagent.skills.install(ref.trim()))
       load()
     } catch (e) {
       setLog(`Échec : ${(e as Error).message}`)
@@ -30,7 +30,7 @@ export function SkillsView() {
     }
   }
 
-  const view = async (s: SkillMeta) => setViewing({ name: s.name, text: await window.cairn.skills.view(s.name) })
+  const view = async (s: SkillMeta) => setViewing({ name: s.name, text: await window.noagent.skills.view(s.name) })
 
   return (
     <div className="page">
@@ -94,7 +94,7 @@ export function SkillsView() {
                       aria-label={`Supprimer ${s.name}`}
                       onClick={async () => {
                         if (!window.confirm(`Supprimer le skill « ${s.name} » ?`)) return
-                        await window.cairn.skills.remove(s.name)
+                        await window.noagent.skills.remove(s.name)
                         load()
                       }}
                     >

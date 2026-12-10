@@ -1,10 +1,9 @@
 # Design — nom, identité, UI/UX
 
-## Nom : **Cairn**
-- Un *cairn* est un tas de pierres empilées que l'on laisse sur un chemin : chaque pierre marque une étape franchie. C'est exactement la logique de l'agent (étapes vérifiées, notées, empilées).
-- Court, mémorisable, sonne professionnel et outil de développement, **sans sonorité « IA »** (pas de « GPT », « Bot », « Mind », « Brain »).
-- Le codename du dépôt reste **NoAgent** (`mouusieur/NoAgent`).
-- À vérifier avant publication commerciale : collisions de marque et de nom de paquet.
+## Nom : **NoAgent**
+- Choisi par l'utilisateur. Il se lit « No Agent » : un outil de développement qui agit, sans se présenter comme une intelligence artificielle.
+- Le nom du dépôt, du paquet, de l'installeur et de la fenêtre est **NoAgent**.
+- À vérifier avant une diffusion large : collisions de marque et de nom de paquet.
 
 ## Identité visuelle : néo-brutalisme arrondi
 Références : Hermes Agent (sobriété terminal/desktop) et Cursor (panneaux, densité, diff).

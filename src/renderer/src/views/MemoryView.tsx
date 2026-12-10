@@ -7,14 +7,14 @@ export function MemoryView() {
   const [saved, setSaved] = useState<string | null>(null)
 
   useEffect(() => {
-    void window.cairn.memory.get().then((m) => {
+    void window.noagent.memory.get().then((m) => {
       setAgent(m.agent)
       setUser(m.user)
     })
   }, [])
 
   const save = async (target: 'agent' | 'user', text: string) => {
-    await window.cairn.memory.set(target, text)
+    await window.noagent.memory.set(target, text)
     setSaved(target)
     setTimeout(() => setSaved(null), 1800)
   }

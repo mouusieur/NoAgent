@@ -3,10 +3,10 @@
 ## 1. Architecture (vue d'ensemble)
 
 ```
-┌────────────────────────── Cairn (Electron) ──────────────────────────┐
+┌────────────────────────── NoAgent (Electron) ──────────────────────────┐
 │  RENDERER (React + TS)                                               │
 │   Chat · Workspace · Processus · Skills · Fournisseurs · Réglages    │
-│        │  window.cairn.* (preload, contextIsolation, IPC typé)       │
+│        │  window.noagent.* (preload, contextIsolation, IPC typé)       │
 │  ──────┼───────────────────────────────────────────────────────────  │
 │  MAIN PROCESS                                                        │
 │   ┌─────────────── Orchestrateur ───────────────┐                    │
@@ -19,7 +19,7 @@
 │   OpenAI-compatible    process, http,   progressive                  │
 │   + Ollama/LM Studio)  git, memory)     disclosure)                  │
 │        │                   │                                         │
-│   safeStorage (clés)   Politique d'approbation · Journal · Checkpoints│
+│   réglages (sans clé)  Politique d'approbation · Journal · Checkpoints│
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -31,7 +31,7 @@
 | `src/main/tools/` | registre d'outils et implémentations (fichiers, shell, processus, réseau, git, mémoire) |
 | `src/main/skills/` | chargeur SKILL.md, installation GitHub, création de skills |
 | `src/main/security/` | approbations, confinement au workspace, journal, checkpoints |
-| `src/main/store/` | sessions, réglages, clés chiffrées |
+| `src/main/store/` | sessions, réglages, compteurs d'usage (aucune clé) |
 | `src/preload/` | pont IPC typé |
 | `src/renderer/` | UI React |
 | `resources/` | catalogue fournisseurs, skills intégrés, icônes |

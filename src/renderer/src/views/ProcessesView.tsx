@@ -13,7 +13,7 @@ export function ProcessesView({ processes }: { processes: ProcessInfo[] }) {
     if (!current) return
     let alive = true
     const load = async () => {
-      const text = await window.cairn.processes.logs(current.id, 400).catch((e: Error) => `(${e.message})`)
+      const text = await window.noagent.processes.logs(current.id, 400).catch((e: Error) => `(${e.message})`)
       if (alive) setLogs(text)
     }
     void load()
@@ -75,7 +75,7 @@ export function ProcessesView({ processes }: { processes: ProcessInfo[] }) {
                       tabIndex={0}
                       onClick={(e) => {
                         e.stopPropagation()
-                        void window.cairn.processes.stop(p.id)
+                        void window.noagent.processes.stop(p.id)
                       }}
                     >
                       <Square size={12} fill="currentColor" /> Arrêter

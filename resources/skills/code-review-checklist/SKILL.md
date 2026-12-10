@@ -2,7 +2,7 @@
 name: code-review-checklist
 description: Grille de relecture de code exigeante (exactitude, sécurité, robustesse, lisibilité, tests) avec notation sur 10. Utiliser pour relire un diff, une pull request, ou valider une étape de travail avant de la déclarer terminée.
 metadata:
-  author: cairn
+  author: noagent
   version: "1.0"
 ---
 

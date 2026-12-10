@@ -45,19 +45,14 @@ export interface ProviderDef {
   name: string
   baseUrl: string
   local?: boolean
-  keyRequired: boolean
-  /** Clé anonyme publique documentée (ex. LLM7 « unused »). */
+  /** Jeton public imposé par l'API quand elle exige un en-tête (ex. « unused » LLM7, « 0000000000 » AI Horde). Aucun compte n'est créé. */
   anonymousKey?: string
-  keyUrl?: string
-  /** Champ supplémentaire requis (ex. accountId Cloudflare). */
-  requiresAccountId?: boolean
   rpm?: number
   rpd?: number
-  /** Filtre appliqué à la découverte de modèles (ex. ":free" pour OpenRouter). */
-  modelFilter?: string
   suggestedModels: string[]
   note: string
-  tier: 'free' | 'trial' | 'local' | 'anonymous' | 'paid'
+  /** local : sur ce PC. anonymous : sans compte ni clé, accès public limité. */
+  tier: 'local' | 'anonymous'
   lastVerified: string
 }
 
@@ -70,8 +65,6 @@ export interface ProviderCatalog {
 export interface ProviderSettings {
   enabled: boolean
   model: string
-  accountId?: string
-  hasKey: boolean
 }
 
 export interface ProviderStatus extends ProviderSettings {
@@ -91,9 +84,8 @@ export interface AppSettings {
   maxIterations: number
   theme: 'light' | 'dark'
   providers: Record<string, ProviderSettings>
-  searchProvider: 'none' | 'brave' | 'searxng'
+  searchProvider: 'none' | 'searxng'
   searchEndpoint?: string
-  hasBraveKey: boolean
 }
 
 export interface SkillMeta {
@@ -163,6 +155,5 @@ export const DEFAULT_SETTINGS: AppSettings = {
   maxIterations: 3,
   theme: 'light',
   providers: {},
-  searchProvider: 'none',
-  hasBraveKey: false
+  searchProvider: 'none'
 }

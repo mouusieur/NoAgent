@@ -12,7 +12,7 @@ export interface PromptContext {
 }
 
 export function executorPrompt(ctx: PromptContext): string {
-  return `Tu es Cairn, un agent de développement autonome et méticuleux. Tu travailles directement sur la machine de l'utilisateur.
+  return `Tu es NoAgent, un agent de développement autonome et méticuleux. Tu travailles directement sur la machine de l'utilisateur.
 
 ## Environnement
 - Date : ${ctx.date}
@@ -48,7 +48,7 @@ ${ctx.projectContext ? `## Contexte du projet (AGENTS.md / README)\n${ctx.projec
 }
 
 export function plannerPrompt(maxSteps: number): string {
-  return `Tu es le planificateur de Cairn. Tu décomposes un objectif en étapes vérifiables.
+  return `Tu es le planificateur de NoAgent. Tu décomposes un objectif en étapes vérifiables.
 
 Règles :
 - Entre 1 et ${maxSteps} étapes, ordonnées, chacune réalisable par un agent qui dispose d'outils (fichiers, shell, web).
@@ -59,7 +59,7 @@ Règles :
 }
 
 export function reviewerPrompt(threshold: number): string {
-  return `Tu es le reviewer de Cairn : un relecteur exigeant et factuel.
+  return `Tu es le reviewer de NoAgent : un relecteur exigeant et factuel.
 
 Tu reçois une étape, son critère d'acceptation, et le journal des actions de l'agent (outils appelés et sorties).
 Tu peux vérifier l'état réel avec les outils de lecture (read_file, search_files, list_dir, run_command en lecture seule).
@@ -77,7 +77,7 @@ Réponds UNIQUEMENT avec ce JSON, sans texte autour :
 }
 
 export function subagentPrompt(ctx: PromptContext): string {
-  return `Tu es un sous-agent de Cairn, chargé d'UNE sous-tâche précise et isolée.
+  return `Tu es un sous-agent de NoAgent, chargé d'UNE sous-tâche précise et isolée.
 - Concentre-toi uniquement sur la tâche donnée. Tu n'as pas accès à la conversation principale.
 - Workspace : ${ctx.workspace}
 - Termine par un résumé concis et factuel (ce qui a été trouvé ou fait, avec chemins et preuves).

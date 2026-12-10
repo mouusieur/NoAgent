@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { chatCompletion, readSSE } from '../src/main/providers/openai'
 import { ProviderRouter, type ProviderEnvironment } from '../src/main/providers/router'
 import type { ProviderDef } from '../src/shared/types'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 const sse = (events: unknown[]) => {
   const body = events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n'
@@ -59,17 +61,16 @@ test('chatCompletion : une erreur HTTP 429 expose Retry-After', async () => {
   )
 })
 
-function env(defs: ProviderDef[], keys: Record<string, string>, settings: Record<string, any>): ProviderEnvironment {
+function env(defs: ProviderDef[], settings: Record<string, any>): ProviderEnvironment {
   return {
     catalog: () => defs,
     settingsFor: (id) => settings[id],
-    keyFor: (id) => keys[id],
     usage: () => ({}),
     saveUsage: () => undefined
   }
 }
 
-const base = { name: 'X', keyRequired: true, suggestedModels: [], note: '', tier: 'free' as const, lastVerified: '2026' }
+const base = { name: 'X', suggestedModels: [], note: '', tier: 'anonymous' as const, lastVerified: '2026' }
 
 test('router : bascule sur le fournisseur suivant après un 429 et le met en pause', async () => {
   const defs: ProviderDef[] = [
@@ -83,7 +84,7 @@ test('router : bascule sur le fournisseur suivant après un 429 et le met en pau
     return sse([{ choices: [{ delta: { content: 'depuis B' } }] }])
   })
   const router = new ProviderRouter(
-    env(defs, { a: 'ka', b: 'kb' }, { a: { enabled: true, model: 'ma', hasKey: true }, b: { enabled: true, model: 'mb', hasKey: true } })
+    env(defs, { a: { enabled: true, model: 'ma' }, b: { enabled: true, model: 'mb' } })
   )
   const fallbacks: string[] = []
   const res = await router.chat({ messages: [{ role: 'user', content: 'x' }], onFallback: (p, r) => fallbacks.push(`${p.def.id}:${r}`) })
@@ -97,16 +98,15 @@ test('router : bascule sur le fournisseur suivant après un 429 et le met en pau
   assert.ok(status?.cooldownUntil && status.cooldownUntil > Date.now())
 })
 
-test('router : un fournisseur sans clé ou désactivé est ignoré ; local passe en premier', () => {
+test('router : un fournisseur désactivé est ignoré ; local passe en premier', () => {
   const defs: ProviderDef[] = [
     { ...base, id: 'cloud', baseUrl: 'https://c.test/v1' },
     { ...base, id: 'off', baseUrl: 'https://o.test/v1' },
-    { ...base, id: 'ollama', baseUrl: 'http://localhost:11434/v1', local: true, keyRequired: false }
+    { ...base, id: 'ollama', baseUrl: 'http://localhost:11434/v1', local: true, tier: 'local' as const }
   ]
   const router = new ProviderRouter(
     env(
       defs,
-      { cloud: 'k' },
       {
         cloud: { enabled: true, model: 'm' },
         off: { enabled: false, model: 'm' },
@@ -128,7 +128,26 @@ test('router : erreur 400 remontée sans essayer les autres (payload invalide)',
     hits++
     return new Response('bad request', { status: 400 })
   })
-  const router = new ProviderRouter(env(defs, { a: 'k', b: 'k' }, { a: { enabled: true, model: 'm' }, b: { enabled: true, model: 'm' } }))
+  const router = new ProviderRouter(env(defs, { a: { enabled: true, model: 'm' }, b: { enabled: true, model: 'm' } }))
   await assert.rejects(router.chat({ messages: [{ role: 'user', content: 'x' }] }), /HTTP 400/)
   assert.equal(hits, 1)
+})
+
+test('catalogue : uniquement des fournisseurs gratuits et sans clé (contrainte produit)', () => {
+  const raw = JSON.parse(readFileSync(join(process.cwd(), 'resources', 'providers.json'), 'utf8')) as { providers: Array<Record<string, unknown>> }
+  const ids = new Set<string>()
+  assert.ok(raw.providers.length >= 5)
+  for (const p of raw.providers) {
+    const id = String(p.id)
+    assert.ok(!ids.has(id), `identifiant en double : ${id}`)
+    ids.add(id)
+    // Aucun champ de clé, de compte ou d'inscription ne doit subsister.
+    for (const forbidden of ['keyRequired', 'keyUrl', 'requiresAccountId', 'accountId']) {
+      assert.ok(!(forbidden in p), `${id} : champ interdit « ${forbidden} »`)
+    }
+    assert.ok(p.tier === 'local' || p.tier === 'anonymous', `${id} : niveau « ${String(p.tier)} » non autorisé`)
+    const url = String(p.baseUrl)
+    assert.ok(url.startsWith('https://') || url.startsWith('http://localhost') || url.startsWith('http://127.0.0.1'), `${id} : URL non sûre ${url}`)
+    assert.ok(Array.isArray(p.suggestedModels))
+  }
 })

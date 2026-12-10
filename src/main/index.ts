@@ -35,7 +35,7 @@ function createWindow(): void {
     show: false,
     frame: false,
     backgroundColor: '#F4EFE4',
-    title: 'Cairn',
+    title: 'NoAgent',
     icon: resourcePath('icon.png'),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -75,22 +75,12 @@ function registerIpc(c: Container): void {
 
   handle('settings:get', () => c.settings.get())
   handle('settings:update', (patch: Record<string, unknown>) => c.settingsPatch(sanitizeSettings(patch)))
-  handle('settings:set-brave-key', (key: string | null) => {
-    c.settings.setKey('brave', key?.trim() || null)
-    return c.settings.get()
-  })
 
   handle('providers:catalog', () => c.catalog)
   handle('providers:list', () => c.providers())
-  handle('providers:update', (id: string, patch: { enabled?: boolean; model?: string; accountId?: string }) => {
+  handle('providers:update', (id: string, patch: { enabled?: boolean; model?: string }) => {
     if (!c.catalog.some((p) => p.id === id)) throw new Error('Fournisseur inconnu')
     c.settings.setProvider(id, patch)
-    c.router.reset(id)
-    return c.providers()
-  })
-  handle('providers:set-key', (id: string, key: string | null) => {
-    if (!c.catalog.some((p) => p.id === id)) throw new Error('Fournisseur inconnu')
-    c.settings.setKey(id, key?.trim() || null)
     c.router.reset(id)
     return c.providers()
   })
@@ -167,7 +157,7 @@ function sanitizeSettings(patch: Record<string, unknown>): Record<string, unknow
   if (typeof patch.qualityThreshold === 'number') allowed.qualityThreshold = Math.min(10, Math.max(1, Math.round(patch.qualityThreshold)))
   if (typeof patch.maxIterations === 'number') allowed.maxIterations = Math.min(10, Math.max(1, Math.round(patch.maxIterations)))
   if (patch.theme === 'light' || patch.theme === 'dark') allowed.theme = patch.theme
-  if (patch.searchProvider === 'none' || patch.searchProvider === 'brave' || patch.searchProvider === 'searxng') allowed.searchProvider = patch.searchProvider
+  if (patch.searchProvider === 'none' || patch.searchProvider === 'searxng') allowed.searchProvider = patch.searchProvider
   if (typeof patch.searchEndpoint === 'string') allowed.searchEndpoint = patch.searchEndpoint.slice(0, 300)
   return allowed
 }
@@ -177,7 +167,7 @@ app.whenReady().then(() => {
     resources: isDev ? join(app.getAppPath(), 'resources') : process.resourcesPath,
     userData: join(app.getPath('userData'), 'data')
   })
-  const defaultWorkspace = join(app.getPath('documents'), 'Cairn')
+  const defaultWorkspace = join(app.getPath('documents'), 'NoAgent')
   container = createContainer({
     defaultWorkspace,
     onAgentEvent: (event: AgentEvent) => send('agent:event', event),

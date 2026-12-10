@@ -11,7 +11,7 @@ import { createRegistry } from '../src/main/tools'
 import { Policy } from '../src/main/security/policy'
 import type { ProviderDef, AgentEvent } from '../src/shared/types'
 
-const userData = mkdtempSync(join(tmpdir(), 'cairn-agent-'))
+const userData = mkdtempSync(join(tmpdir(), 'noagent-agent-'))
 initPaths({ resources: join(process.cwd(), 'resources'), userData })
 
 const sse = (events: unknown[]) =>
@@ -21,7 +21,7 @@ const sse = (events: unknown[]) =>
   })
 
 test('boucle complète : outil write_file puis réponse finale', async () => {
-  const workspace = mkdtempSync(join(tmpdir(), 'cairn-ws-'))
+  const workspace = mkdtempSync(join(tmpdir(), 'noagent-ws-'))
   const requests: any[] = []
   const realFetch = globalThis.fetch
   globalThis.fetch = (async (_url: any, init: any) => {
@@ -39,12 +39,11 @@ test('boucle complète : outil write_file puis réponse finale', async () => {
 
   try {
     const defs: ProviderDef[] = [
-      { id: 'p', name: 'P', baseUrl: 'https://p.test/v1', keyRequired: true, suggestedModels: [], note: '', tier: 'free', lastVerified: '2026' }
+      { id: 'p', name: 'P', baseUrl: 'https://p.test/v1', suggestedModels: [], note: '', tier: 'anonymous', lastVerified: '2026' }
     ]
     const envi: ProviderEnvironment = {
       catalog: () => defs,
       settingsFor: () => ({ enabled: true, model: 'm' }),
-      keyFor: () => 'k',
       usage: () => ({}),
       saveUsage: () => undefined
     }
@@ -94,7 +93,7 @@ test('boucle complète : outil write_file puis réponse finale', async () => {
 })
 
 test('outil en échec : l’erreur est renvoyée au modèle, pas levée', async () => {
-  const workspace = mkdtempSync(join(tmpdir(), 'cairn-ws-'))
+  const workspace = mkdtempSync(join(tmpdir(), 'noagent-ws-'))
   const registry = createRegistry()
   const ctrl = new AbortController()
   const res = await registry.execute('read_file', JSON.stringify({ path: 'absent.txt' }), {

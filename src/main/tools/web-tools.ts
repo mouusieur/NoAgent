@@ -28,7 +28,7 @@ const webFetch: Tool = {
     const url = str(args, 'url')
     if (!/^https?:\/\//i.test(url)) throw new Error('Seules les URL http(s) sont autorisées')
     const res = await fetch(url, {
-      headers: { 'User-Agent': 'Cairn/0.1 (agent de développement)', Accept: 'text/html,text/plain,application/json;q=0.9,*/*;q=0.5' },
+      headers: { 'User-Agent': 'NoAgent/0.1 (agent de développement)', Accept: 'text/html,text/plain,application/json;q=0.9,*/*;q=0.5' },
       signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(30_000)]),
       redirect: 'follow'
     })
@@ -41,7 +41,7 @@ const webFetch: Tool = {
 
 const webSearch: Tool = {
   name: 'web_search',
-  description: 'Recherche sur le web (moteur configuré dans les réglages : Brave ou SearXNG). Renvoie titres, URL et extraits.',
+  description: 'Recherche sur le web (instance SearXNG configurée dans les réglages, sans clé). Renvoie titres, URL et extraits.',
   parameters: {
     type: 'object',
     properties: { query: { type: 'string' }, limit: { type: 'number' } },

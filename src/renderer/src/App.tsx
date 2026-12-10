@@ -46,18 +46,18 @@ export function App() {
 
   activeRef.current = session?.id ?? null
 
-  const loadSessions = useCallback(async () => setSessions(await window.cairn.sessions.list()), [])
-  const loadSettings = useCallback(async () => setSettings(await window.cairn.settings.get()), [])
-  const loadProviders = useCallback(async () => setProviders(await window.cairn.providers.list()), [])
+  const loadSessions = useCallback(async () => setSessions(await window.noagent.sessions.list()), [])
+  const loadSettings = useCallback(async () => setSettings(await window.noagent.settings.get()), [])
+  const loadProviders = useCallback(async () => setProviders(await window.noagent.providers.list()), [])
 
   // Démarrage : réglages, catalogue, historique, processus.
   useEffect(() => {
-    void window.cairn.app.info().then(setInfo)
+    void window.noagent.app.info().then(setInfo)
     void loadSettings()
-    void window.cairn.providers.catalog().then(setCatalog)
+    void window.noagent.providers.catalog().then(setCatalog)
     void loadProviders()
     void loadSessions()
-    void window.cairn.processes.list().then(setProcesses)
+    void window.noagent.processes.list().then(setProcesses)
     const timer = setTimeout(() => setSplash(false), 2600)
     return () => clearTimeout(timer)
   }, [loadSettings, loadProviders, loadSessions])
@@ -68,7 +68,7 @@ export function App() {
 
   // Flux d'événements de l'agent.
   useEffect(() => {
-    const off = window.cairn.agent.onEvent((e: AgentEvent) => {
+    const off = window.noagent.agent.onEvent((e: AgentEvent) => {
       if (e.type === 'approval') {
         setApprovals((q) => [...q, { sessionId: e.sessionId, request: e.request }])
         return
@@ -129,7 +129,7 @@ export function App() {
           break
       }
     })
-    const offProc = window.cairn.processes.onChange(setProcesses)
+    const offProc = window.noagent.processes.onChange(setProcesses)
     return () => {
       off()
       offProc()
@@ -138,7 +138,7 @@ export function App() {
   }, [loadSessions, loadProviders])
 
   const reloadSession = async (id: string) => {
-    const fresh = await window.cairn.sessions.get(id)
+    const fresh = await window.noagent.sessions.get(id)
     if (fresh && activeRef.current === id) {
       setSession(fresh)
       setMode(fresh.mode)
@@ -146,18 +146,18 @@ export function App() {
   }
 
   const openSession = async (id: string) => {
-    const s = await window.cairn.sessions.get(id)
+    const s = await window.noagent.sessions.get(id)
     if (!s) return
     setSession(s)
     setMode(s.mode)
     setStreaming('')
     setLiveTools(new Map())
-    setRunning(await window.cairn.agent.isRunning(id))
+    setRunning(await window.noagent.agent.isRunning(id))
     setView('chat')
   }
 
   const newSession = async () => {
-    const s = await window.cairn.sessions.create(mode)
+    const s = await window.noagent.sessions.create(mode)
     setSession(s)
     setStreaming('')
     setLiveTools(new Map())
@@ -166,12 +166,7 @@ export function App() {
     void loadSessions()
   }
 
-  const usable = useMemo(() => {
-    return providers.filter((p) => {
-      const def = catalog.find((c) => c.id === p.id)
-      return p.enabled && p.model && (!def?.keyRequired || p.hasKey || def?.anonymousKey) && (!def?.requiresAccountId || p.accountId)
-    })
-  }, [providers, catalog])
+  const usable = useMemo(() => providers.filter((p) => p.enabled && p.model), [providers])
 
   const providerLabel = lastProvider ?? (usable[0] ? `${usable[0].name} · ${usable[0].model}` : 'Aucun fournisseur configuré')
 
@@ -179,13 +174,13 @@ export function App() {
     const value = (text ?? draft).trim()
     if (!value || running) return
     if (usable.length === 0) {
-      setToast('Activez au moins un fournisseur (ex. Groq ou Ollama) dans l’onglet Fournisseurs.')
+      setToast('Activez au moins un fournisseur (ex. Ollama ou OVHcloud) dans l’onglet Fournisseurs.')
       setView('providers')
       return
     }
     let s = session
     if (!s) {
-      s = await window.cairn.sessions.create(mode)
+      s = await window.noagent.sessions.create(mode)
       setSession(s)
     }
     const optimistic: ChatMessage = { id: randomUUID(), role: 'user', content: value, createdAt: Date.now() }
@@ -196,7 +191,7 @@ export function App() {
     setLiveTools(new Map())
     setView('chat')
     try {
-      await window.cairn.agent.send(s.id, value, mode)
+      await window.noagent.agent.send(s.id, value, mode)
     } catch (err) {
       setRunning(false)
       setToast((err as Error).message)
@@ -204,22 +199,22 @@ export function App() {
   }
 
   const stop = () => {
-    if (session) void window.cairn.agent.stop(session.id)
+    if (session) void window.noagent.agent.stop(session.id)
   }
 
   const answer = async (approved: boolean, remember: boolean) => {
     const current = approvals[0]
     if (!current) return
     setApprovals((q) => q.slice(1))
-    await window.cairn.approvals.respond(current.request.id, approved, remember, current.sessionId, current.request.kind)
+    await window.noagent.approvals.respond(current.request.id, approved, remember, current.sessionId, current.request.kind)
   }
 
   const chooseWorkspace = async () => {
-    const dir = await window.cairn.workspace.choose()
+    const dir = await window.noagent.workspace.choose()
     if (!dir) return
     await loadSettings()
     if (session) {
-      const updated = await window.cairn.sessions.setWorkspace(session.id, dir)
+      const updated = await window.noagent.sessions.setWorkspace(session.id, dir)
       if (updated) setSession(updated)
     }
     setToast(`Dossier de travail : ${dir}`)
@@ -227,7 +222,7 @@ export function App() {
 
   const removeSession = async (id: string) => {
     if (!window.confirm('Supprimer cette conversation ? Les points de contrôle restent sur le disque.')) return
-    await window.cairn.sessions.delete(id)
+    await window.noagent.sessions.delete(id)
     if (session?.id === id) {
       setSession(null)
       setStreaming('')
@@ -238,7 +233,7 @@ export function App() {
   const toggleTheme = async () => {
     if (!settings) return
     const next = settings.theme === 'dark' ? 'light' : 'dark'
-    setSettings(await window.cairn.settings.update({ theme: next }))
+    setSettings(await window.noagent.settings.update({ theme: next }))
   }
 
   const actions: PaletteAction[] = [
@@ -247,7 +242,7 @@ export function App() {
     { id: 'ws', label: 'Ouvrir le workspace', run: () => setView('workspace') },
     { id: 'proc', label: 'Voir les processus', run: () => setView('processes') },
     { id: 'skills', label: 'Catalogue de skills', run: () => setView('skills') },
-    { id: 'prov', label: 'Fournisseurs et clés', run: () => setView('providers') },
+    { id: 'prov', label: 'Fournisseurs', run: () => setView('providers') },
     { id: 'mem', label: 'Mémoire de l’agent', run: () => setView('memory') },
     { id: 'set', label: 'Réglages', hint: 'Ctrl+,', run: () => setView('settings') },
     { id: 'theme', label: settings?.theme === 'dark' ? 'Passer en thème clair' : 'Passer en thème sombre', run: () => void toggleTheme() },

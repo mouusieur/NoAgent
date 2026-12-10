@@ -1,4 +1,4 @@
-# Cairn (codename NoAgent) — Prompt maître
+# NoAgent — Prompt maître
 
 > Réécriture structurée de la demande initiale. Ce document est la **source de vérité** du projet.
 > Chaque étape de développement est jugée contre ces exigences (voir `docs/QUALITY_LOOP.md`).
@@ -24,13 +24,13 @@ Ambition déclarée : **rivaliser avec les meilleurs agents du marché** (Claude
 ## 2. Exigences fonctionnelles
 
 ### 2.1 Fournisseurs de modèles (« providers »)
-- Routage **multi-fournisseurs** compatible **OpenAI Chat Completions** (base URL + clé optionnelle).
-- Catalogue **data-driven** (fichier JSON éditable + mise à jour depuis GitHub), pas de liste codée en dur.
-- Fournisseurs prévus au lancement : **OpenRouter (modèles `:free`)**, **Groq (palier gratuit)**, **Google AI Studio (Gemini)**, **Cloudflare Workers AI**, **Mistral**, **Cerebras** (crédit d'essai), **Ollama** et **LM Studio** en local (sans clé, sans limite de requêtes).
-- Option **sans clé** : fournisseurs anonymes lorsqu'ils existent et restent publiés ; **avertissement explicite** sur leurs limites et leurs conditions.
+- **Exigence de l'utilisateur (10/12/2026) : uniquement des fournisseurs gratuits ET sans clé.** Aucun compte, aucune clé API à saisir, aucun fournisseur payant ou à essai. Un test automatique (`tests/providers.test.ts`) refuse tout catalogue qui réintroduit un champ de clé ou de compte.
+- Routage **multi-fournisseurs** compatible **OpenAI Chat Completions** (base URL et, si l'API l'exige, un jeton public documenté).
+- Catalogue **data-driven** (`resources/providers.json`), pas de liste codée en dur. Détail des recherches, des sources et des vérifications : `docs/RECHERCHE_FOURNISSEURS.md`.
+- Fournisseurs retenus : **Ollama** et **LM Studio** (locaux, illimités), puis **OVHcloud AI Endpoints** (Qwen3.5 397B, gpt-oss 120B), **Kilo Gateway** (modèles `:free`, Nemotron 3 Ultra 550B), **AI Horde** (communautaire), **Pollinations** (texte) et **LLM7** (turbo uniquement, instable).
+- Chaque fournisseur anonyme porte un **avertissement explicite** sur ses limites et ses conditions (journalisation possible, file d'attente, accès qui peut s'arrêter).
 - Découverte automatique des modèles disponibles (`GET /models`) et filtrage par capacités (outils, contexte, raisonnement).
 - **Limitation de débit** par fournisseur (RPM / RPD), **repli automatique** (fallback) sur 429 / 5xx / timeout.
-- Les clés sont stockées **chiffrées** sur la machine (Windows DPAPI via `safeStorage`), jamais envoyées ailleurs qu'au fournisseur concerné.
 
 ### 2.2 Architecture multi-agents
 - **Orchestrateur** : reçoit l'objectif, établit un plan, délègue, agrège.
@@ -78,7 +78,7 @@ Ambition déclarée : **rivaliser avec les meilleurs agents du marché** (Claude
 
 ## 3. Exigences non fonctionnelles
 - **Sécurité** : confirmation pour les actions destructrices et les commandes hors liste blanche, mode « autonome » explicite et réversible, journal complet des actions, points de contrôle (checkpoints) avant modification de fichiers.
-- **Confidentialité** : aucune télémétrie par défaut ; les clés ne quittent pas la machine ; fonctionnement 100 % local possible (Ollama).
+- **Confidentialité** : aucune télémétrie ; aucune clé n'est stockée ; fonctionnement 100 % local possible (Ollama, LM Studio). Les fournisseurs anonymes peuvent journaliser les requêtes : l'utilisateur en est averti.
 - **Performance** : streaming des réponses, exécution concurrente des sous-agents, contexte compacté automatiquement, cache des résultats d'outils déterministes.
 - **Robustesse** : reprise après crash (session persistée), fallback fournisseur, timeouts partout.
 - **Portabilité** : Windows 10/11 x64 en priorité ; code multiplateforme (macOS/Linux possibles plus tard).

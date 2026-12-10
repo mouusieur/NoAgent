@@ -70,7 +70,7 @@ export function ChatView(p: Props) {
               </div>
               <h2>Que construit-on aujourd’hui ?</h2>
               <p>
-                Cairn planifie, écrit du code dans n’importe quel langage, lance vos serveurs et vérifie chaque étape avant de la valider. Les modèles viennent des
+                NoAgent planifie, écrit du code dans n’importe quel langage, lance vos serveurs et vérifie chaque étape avant de la valider. Les modèles viennent des
                 meilleurs fournisseurs gratuits ; les modèles locaux (Ollama) n’ont aucune limite.
               </p>
               <div className="row" style={{ justifyContent: 'center' }}>

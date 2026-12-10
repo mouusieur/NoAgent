@@ -42,6 +42,6 @@ export function parseSkillMd(text: string): ParsedSkill {
 
 export function buildSkillMd(name: string, description: string, body: string): string {
   const safeDesc = description.replace(/\n/g, ' ').trim()
-  const fm = YAML.stringify({ name, description: safeDesc, metadata: { author: 'cairn-agent' } }).trimEnd()
+  const fm = YAML.stringify({ name, description: safeDesc, metadata: { author: 'noagent-agent' } }).trimEnd()
   return `---\n${fm}\n---\n\n${body.trim()}\n`
 }

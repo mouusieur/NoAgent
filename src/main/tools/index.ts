@@ -1,4 +1,4 @@
-// Assemble le registre d'outils complet de Cairn.
+// Assemble le registre d'outils complet de NoAgent.
 import { ToolRegistry } from './registry'
 import { fsTools } from './fs-tools'
 import { shellTools } from './shell-tools'

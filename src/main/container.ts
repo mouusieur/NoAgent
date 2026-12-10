@@ -44,7 +44,6 @@ export function createContainer(opts: { onAgentEvent: EventSink; onProcesses: (l
   const router = new ProviderRouter({
     catalog: () => catalog,
     settingsFor: (id) => settingsStore.providerSettings(id),
-    keyFor: (id) => settingsStore.getKey(id),
     usage: () => settingsStore.getUsage(),
     saveUsage: (id, u) => settingsStore.saveUsage(id, u)
   })
@@ -108,7 +107,7 @@ export function createContainer(opts: { onAgentEvent: EventSink; onProcesses: (l
     },
     webSearch: async (query, limit) => {
       const s = settingsStore.get()
-      return webSearch({ provider: s.searchProvider, endpoint: s.searchEndpoint, braveKey: settingsStore.getKey('brave'), query, limit })
+      return webSearch({ provider: s.searchProvider, endpoint: s.searchEndpoint, query, limit })
     },
   }
 
@@ -142,11 +141,7 @@ export function createContainer(opts: { onAgentEvent: EventSink; onProcesses: (l
     async listProviderModels(id: string): Promise<string[]> {
       const def = catalog.find((p) => p.id === id)
       if (!def) throw new Error('Fournisseur inconnu')
-      const key = settingsStore.getKey(id) ?? def.anonymousKey
-      const cfg = settingsStore.providerSettings(id)
-      const baseUrl = def.requiresAccountId ? def.baseUrl.replace('{accountId}', encodeURIComponent(cfg?.accountId ?? '')) : def.baseUrl
-      const all = await listModels(baseUrl, key)
-      return def.modelFilter ? all.filter((m) => m.includes(def.modelFilter as string)) : all
+      return listModels(def.baseUrl, def.anonymousKey)
     },
 
     async testProvider(id: string): Promise<string> {

@@ -107,7 +107,7 @@ const processStop: Tool = {
 
 const processList: Tool = {
   name: 'process_list',
-  description: 'Liste les processus en arrière-plan lancés par Cairn, avec leur état et les ports détectés.',
+  description: 'Liste les processus en arrière-plan lancés par NoAgent, avec leur état et les ports détectés.',
   parameters: { type: 'object', properties: {} },
   concurrent: true,
   async run(_args, ctx) {

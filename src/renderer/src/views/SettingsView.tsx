@@ -12,10 +12,9 @@ interface Props {
 }
 
 export function SettingsView({ settings, info, onChange, onToast, onToggleTheme }: Props) {
-  const [braveKey, setBraveKey] = useState('')
   const [endpoint, setEndpoint] = useState(settings.searchEndpoint ?? '')
 
-  const update = async (patch: Partial<AppSettings>) => onChange(await window.cairn.settings.update(patch))
+  const update = async (patch: Partial<AppSettings>) => onChange(await window.noagent.settings.update(patch))
 
   return (
     <div className="page">
@@ -33,14 +32,14 @@ export function SettingsView({ settings, info, onChange, onToast, onToggleTheme 
             <strong id="s-ws">Dossier de travail</strong>
           </div>
           <p className="hint mono" style={{ wordBreak: 'break-all', color: 'var(--ink)' }}>
-            {settings.workspace || info?.workspace || '(par défaut : Documents/Cairn)'}
+            {settings.workspace || info?.workspace || '(par défaut : Documents/NoAgent)'}
           </p>
           <div className="row">
             <button
               className="btn info"
               onClick={async () => {
-                const dir = await window.cairn.workspace.choose()
-                if (dir) onChange(await window.cairn.settings.get())
+                const dir = await window.noagent.workspace.choose()
+                if (dir) onChange(await window.noagent.settings.get())
               }}
             >
               Choisir un dossier
@@ -62,7 +61,7 @@ export function SettingsView({ settings, info, onChange, onToast, onToggleTheme 
             </button>
           </div>
           <p className="hint">
-            En mode « Demander », Cairn confirme les commandes non lecture seule, les suppressions, les écritures hors du workspace et les processus. En mode « Autonome »,
+            En mode « Demander », NoAgent confirme les commandes non lecture seule, les suppressions, les écritures hors du workspace et les processus. En mode « Autonome »,
             l’agent agit sans demander : à utiliser en connaissance de cause.
           </p>
           {settings.approvalMode === 'auto' && <div className="notice error">Mode autonome actif : l’agent exécute toutes ses actions sans confirmation.</div>}
@@ -89,9 +88,9 @@ export function SettingsView({ settings, info, onChange, onToast, onToggleTheme 
             <strong id="s-web">Recherche web</strong>
           </div>
           <div className="seg" role="radiogroup" aria-label="Moteur de recherche">
-            {(['none', 'brave', 'searxng'] as const).map((p) => (
+            {(['none', 'searxng'] as const).map((p) => (
               <button key={p} role="radio" aria-checked={settings.searchProvider === p} className={settings.searchProvider === p ? 'on' : ''} onClick={() => update({ searchProvider: p })}>
-                {p === 'none' ? 'Désactivée' : p === 'brave' ? 'Brave Search' : 'SearXNG'}
+                {p === 'none' ? 'Désactivée' : 'SearXNG (sans clé)'}
               </button>
             ))}
           </div>
@@ -101,25 +100,6 @@ export function SettingsView({ settings, info, onChange, onToast, onToggleTheme 
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <input id="sx" className="input" placeholder="http://localhost:8080" value={endpoint} onChange={(e) => setEndpoint(e.target.value)} />
                 <button className="btn sm good" onClick={() => void update({ searchEndpoint: endpoint.trim() }).then(() => onToast('URL enregistrée'))}>
-                  OK
-                </button>
-              </div>
-            </div>
-          )}
-          {settings.searchProvider === 'brave' && (
-            <div className="field">
-              <label htmlFor="bk">Clé Brave Search {settings.hasBraveKey && <span style={{ color: 'var(--ink)' }}>· enregistrée ✔</span>}</label>
-              <div className="row" style={{ flexWrap: 'nowrap' }}>
-                <input id="bk" className="input" type="password" autoComplete="off" value={braveKey} onChange={(e) => setBraveKey(e.target.value)} placeholder={settings.hasBraveKey ? '•••••••• (remplacer)' : 'Clé API Brave'} />
-                <button
-                  className="btn sm good"
-                  disabled={!braveKey.trim()}
-                  onClick={async () => {
-                    onChange(await window.cairn.settings.setBraveKey(braveKey))
-                    setBraveKey('')
-                    onToast('Clé Brave enregistrée')
-                  }}
-                >
                   OK
                 </button>
               </div>
@@ -143,12 +123,12 @@ export function SettingsView({ settings, info, onChange, onToast, onToggleTheme 
         <section className="card stack" aria-labelledby="s-about">
           <strong id="s-about">À propos</strong>
           <div className="hint">
-            Cairn {info?.version ?? ''} · {info?.platform ?? ''}
+            NoAgent {info?.version ?? ''} · {info?.platform ?? ''}
           </div>
           <div className="hint mono" style={{ wordBreak: 'break-all' }}>
             Données : {info?.dataDir ?? ''}
           </div>
-          <div className="hint">Vos clés restent sur ce PC, chiffrées par le système lorsque c’est possible. Aucune télémétrie.</div>
+          <div className="hint">NoAgent n’utilise aucune clé API et n’envoie aucune télémétrie.</div>
         </section>
       </div>
     </div>

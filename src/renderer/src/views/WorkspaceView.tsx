@@ -26,11 +26,11 @@ export function WorkspaceView({ workspace, sessionId, onChoose, onRestored }: Pr
     setExpanded({})
     setSelected(null)
     setContent('')
-    if (workspace) void window.cairn.workspace.tree(workspace).then(setEntries)
+    if (workspace) void window.noagent.workspace.tree(workspace).then(setEntries)
   }, [workspace])
 
   useEffect(() => {
-    if (sessionId) void window.cairn.checkpoints.list(sessionId).then(setCheckpoints)
+    if (sessionId) void window.noagent.checkpoints.list(sessionId).then(setCheckpoints)
     else setCheckpoints([])
   }, [sessionId])
 
@@ -41,7 +41,7 @@ export function WorkspaceView({ workspace, sessionId, onChoose, onRestored }: Pr
     } else {
       next.add(e.path)
       if (!expanded[e.path]) {
-        const children = await window.cairn.workspace.tree(e.path)
+        const children = await window.noagent.workspace.tree(e.path)
         setExpanded((m) => ({ ...m, [e.path]: children }))
       }
     }
@@ -53,7 +53,7 @@ export function WorkspaceView({ workspace, sessionId, onChoose, onRestored }: Pr
     setSelected(e.path)
     setError(null)
     try {
-      setContent(await window.cairn.workspace.read(e.path))
+      setContent(await window.noagent.workspace.read(e.path))
     } catch (err) {
       setContent('')
       setError((err as Error).message)
@@ -112,7 +112,7 @@ export function WorkspaceView({ workspace, sessionId, onChoose, onRestored }: Pr
           </p>
         </div>
         <div className="row">
-          <button className="btn" onClick={() => void window.cairn.workspace.open(workspace)}>
+          <button className="btn" onClick={() => void window.noagent.workspace.open(workspace)}>
             <ExternalLink size={16} /> Ouvrir dans l’explorateur
           </button>
           <button className="btn info" onClick={onChoose}>
@@ -156,7 +156,7 @@ export function WorkspaceView({ workspace, sessionId, onChoose, onRestored }: Pr
                       onClick={async () => {
                         if (!sessionId) return
                         if (!window.confirm(`Restaurer ${c.originalPath} dans l’état précédent ?`)) return
-                        await window.cairn.checkpoints.restore(sessionId, c.id)
+                        await window.noagent.checkpoints.restore(sessionId, c.id)
                         onRestored()
                       }}
                     >

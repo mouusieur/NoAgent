@@ -7,7 +7,7 @@ const STONES = [
   { w: 230, c: 'var(--signal)' }
 ]
 
-/** Écran d'entrée : les pierres du cairn s'empilent une à une. */
+/** Écran d'entrée : les pierres du noagent s'empilent une à une. */
 export function Splash({ onDone }: { onDone: () => void }) {
   return (
     <motion.div className="splash" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.45 } }}>
@@ -26,7 +26,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
           ))}
         </div>
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} style={{ display: 'grid', justifyItems: 'center', gap: 6 }}>
-          <div className="splash-title">Cairn</div>
+          <div className="splash-title">NoAgent</div>
           <div className="splash-sub">Agent de développement · multi-modèles</div>
         </motion.div>
         <motion.button

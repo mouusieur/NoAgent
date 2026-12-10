@@ -2,7 +2,7 @@
 name: windows-desktop-packaging
 description: Produit un installeur Windows (.exe NSIS) et une version portable pour une application Electron ou Node, avec electron-builder. Utiliser pour toute demande de distribution Windows.
 metadata:
-  author: cairn
+  author: noagent
   version: "1.0"
 ---
 

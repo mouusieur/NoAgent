@@ -3,86 +3,15 @@
   "generatedAt": "2026-12-10",
   "providers": [
     {
-      "id": "groq",
-      "name": "Groq",
-      "baseUrl": "https://api.groq.com/openai/v1",
-      "keyRequired": true,
-      "keyUrl": "https://console.groq.com/keys",
-      "rpm": 30,
-      "rpd": 1000,
-      "suggestedModels": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
-      "note": "Palier gratuit sans carte. Quotas indicatifs : 30 RPM, 1 000 RPD, 200 K tokens/jour par modèle.",
-      "tier": "free",
-      "lastVerified": "2026-12-10"
-    },
-    {
-      "id": "openrouter",
-      "name": "OpenRouter",
-      "baseUrl": "https://openrouter.ai/api/v1",
-      "keyRequired": true,
-      "keyUrl": "https://openrouter.ai/keys",
-      "rpm": 20,
-      "rpd": 50,
-      "modelFilter": ":free",
-      "suggestedModels": ["openai/gpt-oss-120b:free", "google/gemma-4-31b-it:free"],
-      "note": "Modèles suffixés :free, sans carte. 50 req/jour, 1 000 après 10 $ de crédit acheté. Certains sont saturés (429).",
-      "tier": "free",
-      "lastVerified": "2026-12-10"
-    },
-    {
-      "id": "gemini",
-      "name": "Google AI Studio",
-      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
-      "keyRequired": true,
-      "keyUrl": "https://aistudio.google.com/apikey",
-      "suggestedModels": ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
-      "note": "Clé AI Studio gratuite. Les données du palier gratuit peuvent servir à l'amélioration des produits Google.",
-      "tier": "free",
-      "lastVerified": "2026-12-10"
-    },
-    {
-      "id": "cloudflare",
-      "name": "Cloudflare Workers AI",
-      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1",
-      "keyRequired": true,
-      "requiresAccountId": true,
-      "keyUrl": "https://dash.cloudflare.com/profile/api-tokens",
-      "suggestedModels": ["@cf/openai/gpt-oss-120b"],
-      "note": "Allocation gratuite quotidienne (10 K neurones/jour). Nécessite l'ID de compte et un jeton API.",
-      "tier": "free",
-      "lastVerified": "2026-12-10"
-    },
-    {
-      "id": "cerebras",
-      "name": "Cerebras",
-      "baseUrl": "https://api.cerebras.ai/v1",
-      "keyRequired": true,
-      "keyUrl": "https://cloud.cerebras.ai/",
-      "rpm": 5,
-      "suggestedModels": ["gpt-oss-120b", "qwen-3.8-27b"],
-      "note": "Plus de palier gratuit permanent : 5 $ de crédit d'essai (carte vérifiée), valables 30 jours.",
-      "tier": "trial",
-      "lastVerified": "2026-12-10"
-    },
-    {
-      "id": "mistral",
-      "name": "Mistral AI",
-      "baseUrl": "https://api.mistral.ai/v1",
-      "keyRequired": true,
-      "keyUrl": "https://console.mistral.ai/api-keys",
-      "suggestedModels": ["mistral-large-latest", "mistral-small-latest"],
-      "note": "L'API exige une facturation activée. Désactivé par défaut.",
-      "tier": "paid",
-      "lastVerified": "2026-12-10"
-    },
-    {
       "id": "ollama",
       "name": "Ollama (local)",
       "baseUrl": "http://localhost:11434/v1",
       "local": true,
-      "keyRequired": false,
-      "suggestedModels": ["gpt-oss:20b", "qwen3:8b"],
-      "note": "100 % local, sans clé, sans limite de requêtes. Il faut installer Ollama et tirer un modèle (ollama pull).",
+      "suggestedModels": [
+        "gpt-oss:20b",
+        "qwen3:8b"
+      ],
+      "note": "Modèles open source exécutés sur ce PC. Gratuit, sans compte, sans limite de requêtes. La puissance dépend de votre matériel (gpt-oss:20b demande environ 16 Go de RAM).",
       "tier": "local",
       "lastVerified": "2026-12-10"
     },
@@ -91,21 +20,72 @@
       "name": "LM Studio (local)",
       "baseUrl": "http://localhost:1234/v1",
       "local": true,
-      "keyRequired": false,
       "suggestedModels": [],
-      "note": "Serveur local OpenAI-compatible de LM Studio. Activer le serveur dans l'application.",
+      "note": "Serveur local OpenAI-compatible de LM Studio. Gratuit, sans clé. Chargez un modèle dans LM Studio et démarrez le serveur local (port 1234).",
       "tier": "local",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "ovhcloud",
+      "name": "OVHcloud AI Endpoints",
+      "baseUrl": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+      "rpm": 2,
+      "suggestedModels": [
+        "Qwen3.5-397B-A17B",
+        "gpt-oss-120b",
+        "Qwen3.8-27B",
+        "Meta-Llama-3_3-70B-Instruct"
+      ],
+      "note": "Modèles les plus puissants sans clé trouvés (Qwen3.5 397B, gpt-oss 120B). Accès anonyme : 2 requêtes par minute et par IP et par modèle. Hébergé dans l'UE. Liste lue en direct le 10/12/2026.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "kilo",
+      "name": "Kilo Gateway",
+      "baseUrl": "https://api.kilo.ai/api/gateway",
+      "suggestedModels": [
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "nvidia/nemotron-3.5-super-vl:free",
+        "kilo-auto/free"
+      ],
+      "note": "Modèles gratuits « :free » sans compte : 200 requêtes par heure et par IP (limite publiée). ATTENTION : Kilo indique que les requêtes peuvent être journalisées par le fournisseur en amont et servir à l'amélioration de ses services. Ne pas envoyer de données sensibles.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "aihorde",
+      "name": "AI Horde (communautaire)",
+      "baseUrl": "https://oai.aihorde.net/v1",
+      "anonymousKey": "0000000000",
+      "suggestedModels": [
+        "koboldcpp/gemma-4-12B-it"
+      ],
+      "note": "Réseau communautaire : des volontaires fournissent leur GPU. Pas de compte requis (le jeton public « 0000000000 » est imposé par l'API). File d'attente variable ; les modèles changent selon les volontaires. Traitez chaque requête comme publique.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "pollinations",
+      "name": "Pollinations (texte)",
+      "baseUrl": "https://text.pollinations.ai/openai",
+      "suggestedModels": [
+        "openai-fast"
+      ],
+      "note": "Point d'accès texte anonyme, sans clé. Environ une requête toutes les 45 secondes par IP. Un seul modèle exposé actuellement (openai-fast). Limites et modèles peuvent changer sans préavis.",
+      "tier": "anonymous",
       "lastVerified": "2026-12-10"
     },
     {
       "id": "llm7",
       "name": "LLM7 (anonyme)",
       "baseUrl": "https://api.llm7.io/v1",
-      "keyRequired": false,
       "anonymousKey": "unused",
-      "rpm": 30,
-      "suggestedModels": ["gpt-4.1-nano-2025-04-14"],
-      "note": "Sans clé : clé anonyme « unused », 30 RPM. Passagerelle tierce : lire ses conditions avant un usage sensible.",
+      "suggestedModels": [
+        "gpt-oss:20b",
+        "codestral-latest"
+      ],
+      "note": "Passerelle OpenAI-compatible. Sans clé, seuls les modèles « turbo » répondent ; les autres demandent une clé et sont refusés. LLM7 ne publie plus ses limites : accès instable, susceptible de s'arrêter sans préavis.",
       "tier": "anonymous",
       "lastVerified": "2026-12-10"
     }

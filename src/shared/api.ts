@@ -1,4 +1,4 @@
-// Contrat IPC typé entre le renderer (window.cairn) et le processus principal.
+// Contrat IPC typé entre le renderer (window.noagent) et le processus principal.
 import type {
   AgentEvent, AppSettings, ApprovalKind, FsEntry, ProcessInfo, ProviderDef, ProviderStatus,
   RunMode, SessionSummary, Session, SkillMeta
@@ -17,19 +17,17 @@ export interface CheckpointInfo {
   createdAt: number
 }
 
-export interface CairnApi {
+export interface NoAgentApi {
   app: { info(): Promise<AppInfo> }
   window: { minimize(): void; toggleMaximize(): void; close(): void }
   settings: {
     get(): Promise<AppSettings>
     update(patch: Partial<AppSettings>): Promise<AppSettings>
-    setBraveKey(key: string | null): Promise<AppSettings>
   }
   providers: {
     catalog(): Promise<ProviderDef[]>
     list(): Promise<ProviderStatus[]>
-    update(id: string, patch: { enabled?: boolean; model?: string; accountId?: string }): Promise<ProviderStatus[]>
-    setKey(id: string, key: string | null): Promise<ProviderStatus[]>
+    update(id: string, patch: { enabled?: boolean; model?: string }): Promise<ProviderStatus[]>
     models(id: string): Promise<string[]>
     test(id: string): Promise<string>
   }
@@ -80,6 +78,6 @@ export interface CairnApi {
 
 declare global {
   interface Window {
-    cairn: CairnApi
+    noagent: NoAgentApi
   }
 }
