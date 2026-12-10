@@ -1,0 +1,98 @@
+name: Build Windows (NoAgent)
+
+on:
+  push:
+    branches: ['arena/**', 'main']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      # Pas de certificat de signature : on désactive la découverte automatique.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}\.cache\electron-builder
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Typage strict
+        run: npm run typecheck
+
+      - name: Compiler et packager (installeur NSIS + portable)
+        shell: bash
+        env:
+          DEBUG: electron-builder
+        run: |
+          set -o pipefail
+          npm run dist:win 2>&1 | tee packaging.log
+
+      - name: Liste des artefacts
+        if: always()
+        shell: bash
+        run: ls -la release || true
+
+      - name: Journal de packaging (toujours publié)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaging-log
+          path: packaging.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noagent-windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: En cas d'échec, publier l'extrait d'erreur sur la PR
+        if: failure() && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "### Échec du packaging Windows (diagnostic automatique)"
+            echo ""
+            echo "Lignes d'erreur :"
+            echo '```'
+            grep -n -iE "error|fail|cannot|exception" packaging.log | cut -c1-400 | head -60 || true
+            echo '```'
+            echo "Fin du journal :"
+            echo '```'
+            tail -n 80 packaging.log | cut -c1-400 || true
+            echo '```'
+          } > excerpt.md
+          gh pr comment "$PR_NUMBER" --body-file excerpt.md
+
+      - name: Publier la release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.exe
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
