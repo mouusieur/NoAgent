@@ -23,6 +23,8 @@ Cas limites traités :
 
 ## 3. Fournisseurs retenus
 
+> **Mise à jour (seconde passe, 10/12/2026) :** les listes de Kilo, OVHcloud et AI Horde de cette section sont **complétées et remplacées** par la section 9.
+
 | Fournisseur | Base URL | Accès sans clé | Vérifié le 10/12 (GET /models) | Modèles intéressants |
 |---|---|---|---|---|
 | **Ollama** (local) | `http://localhost:11434/v1` | Oui, illimité | Non (local) | `gpt-oss:20b`, `qwen3:8b` (matériel requis) |
@@ -111,3 +113,58 @@ Les quotas changent souvent. Ce document doit être relu avant chaque version.
 - mvalentsev.github.io/awesome-free-ai-coding (Pollinations, novembre 2026)
 - github.com/nejib1/Free-LLM (novembre 2026)
 - Vérifications directes : `GET` sur `oai.endpoints.kepler.ai.cloud.ovh.net/v1/models`, `api.kilo.ai/api/gateway/models`, `oai.aihorde.net/v1/models`, `text.pollinations.ai/openai/models`, `api.llm7.io/v1/models` (10/12/2026)
+
+
+## 9. Seconde passe approfondie (10/12/2026)
+
+Demande de l'utilisateur : creuser beaucoup plus loin. Cette passe ajoute des candidats, réexamine les écartés et donne le niveau de confiance de chaque information.
+
+### 9.1 Nouveaux candidats keyless
+
+| Candidat | Base URL | Accès | Modèles puissants | Vérification | Statut |
+|---|---|---|---|---|---|
+| **Kilo Gateway** (liste élargie) | `https://api.kilo.ai/api/gateway` | Anonyme, 200 req/h/IP | `nvidia/nemotron-3-ultra-550b-a55b:free` (55 B actifs / 550 B), `reflection/beam-free` (1 M ctx), `recursive/flint-v1.0:free`, `inclusionai/ling-3.2-flash:free` (1 M), `baidu/ernie-5.5-flash-preview:free`, `nvidia/nemotron-3.5-super-vl-120b-a12b` (vision), `meta/muse-ember-1.1:free` (1 M) | **GET /models lu en direct** (modèles `isFree` vus) ; probe de la liste gratuite du 30/11/2026 (awesome-free-ai-coding) | **Retenu**, catalogue mis à jour |
+| **OVHcloud** (liste élargie) | idem | 2 req/min/IP/modèle | `Qwen3.5-397B-A17B`, `gpt-oss-120b`, `DeepSeek-V4.1-Flash-1017` (1 M ctx), `Qwen3.8-27B`, `Llama-3.3-70B`, `gemma-4-26b-a4b` | GET /models lu en direct | **Retenu** |
+| **AI Horde** (liste live) | `https://oai.aihorde.net/v1` | Jeton public `0000000000` | Plus gros en ligne : ~35 B (`Qwen/Qwen4-35B-A3B`, 1 worker). Les 70 B à 235 B affichent **0 worker** | GET /models lu en direct + statut AI Horde | **Retenu**, avec réserve forte sur la puissance |
+
+### 9.2 Candidats écartés pendant la seconde passe
+
+| Candidat | Pourquoi il n'est pas intégré |
+|---|---|
+| **OpenCode Zen** (modèles gratuits : Big Pickle, DeepSeek V4.1 Flash, GLM-5.3 Flash, Nemotron 3 Ultra, Muse Spark…) | Liste publique lue en direct (`GET /zen/v1/models`, 200 OK sans clé). Mais la documentation d'OpenCode indique : « **Free-tier chat models require OpenCode** ; use paid models or Go from other clients ». Les appels hors client renvoient `403 FreeTierError` ou `429 FreeUsageLimitError`. Les contourner (en-tête de session forgé) irait à l'encontre des conditions du fournisseur. **Écarté** pour ce motif, pas pour la qualité. |
+| **Duck.ai** (GPT-6 Luna, GPT-5.4 mini, Claude Haiku 4.5, Mistral Small 4, gpt-oss-120b, Gemma 4 31B) | Sans compte, réellement puissant. **Mais aucune API publique officielle.** Les projets qui l'exposent en `/v1/chat/completions` pilotent un vrai navigateur ou reproduisent le protocole en contournant le défi anti-bot. Duck.ai indique que l'automatisation peut être interdite. **Écarté** : je ne contourne pas une protection anti-bot. Décision à prendre par vous (voir section 10). |
+| **Puter.js** (Gemini 4 Hydrogen/Carbon, Mistral Large 4, Claude…) | Pas de clé pour le développeur, mais **chaque utilisateur final doit créer un compte Puter** (modèle « user-pays »). Ce n'est pas « sans compte ». **Écarté**, sauf si vous acceptez ce compte utilisateur. |
+| **Hugging Face Spaces** (API Gradio anonyme) | Chaque Space a sa propre forme d'API, sans contrat stable. Les Spaces communautaires peuvent disparaître. Quota anonyme par IP. **Écarté** : pas de contrat stable pour un routeur générique. |
+| **NVIDIA NIM** | Compte e-mail + clé `nvapi-`. **Écarté**. |
+| **Cohere** (trial) | Clé d'essai gratuite. **Écarté**. |
+| **Routeway** (`:free`) | Clé requise dans la description. **Écarté** faute de preuve sans clé. |
+| **VLM Run** | Accès anonyme possible (10/min, 30/h par IP), mais passerelle orientée vision/OCR, pas un chat général. **Non retenu** pour l'instant. |
+| **g4f / gpt4free et équivalents** | Frontaux web rétro-ingénierés. Même problème qu'avec Duck.ai (contournement de protections, conditions violées). **Écarté**. |
+
+### 9.3 Ce que cette passe change
+
+- Le meilleur gain sans clé vient de **Kilo** : 14 modèles gratuits, dont plusieurs très grands (550 B, 1 M de contexte), contre 4 dans la première passe.
+- **OVHcloud** reste le meilleur choix « qualité + confidentialité » sans clé (hébergé dans l'UE, données non conservées selon ses documents), mais il est très lent (2 req/min).
+- **Le gap réel** : les modèles les plus forts sans compte (GPT-6 Luna, Claude Haiku 4.5) ne sont accessibles qu'via Duck.ai (écarté) ou OpenCode Zen (réservé à son client). **Aucune API sans clé légitime et stable ne donne ces modèles.**
+
+### 9.4 Niveaux de confiance
+
+- **Vérifié en direct** (lecture `GET /models` le 10/12/2026) : OVHcloud, Kilo (liste partielle), AI Horde, Pollinations, LLM7, OpenCode Zen (liste).
+- **Vérifié par source tierce** (dates indiquées) : liste gratuite Kilo du 30/11/2026 ; statut des modèles OpenCode du 3/12/2026.
+- **Non vérifié** : aucune requête de chat n'a pu partir du bac à sable. Les modèles « accessibles sans clé » restent à confirmer sur une machine connectée.
+
+### 9.5 Ordre de routage retenu (mis à jour)
+
+1. Ollama, LM Studio (locaux, illimités)
+2. Kilo (modèles gratuits les plus grands, 200 req/h/IP)
+3. OVHcloud (qualité élevée, 2 req/min)
+4. AI Horde (communautaire, ~35 B)
+5. Pollinations (texte léger)
+6. LLM7 (turbo seulement, instable)
+
+## 10. Décisions à prendre par l'utilisateur
+
+1. **Duck.ai** : l'intégrer malgré l'absence d'API officielle et le contournement anti-bot ? Je recommande non, pour des raisons de conditions d'utilisation.
+2. **Puter.js** : accepter qu'un utilisateur final crée un compte Puter pour gagner des modèles Gemini 4 et Mistral Large 4 ?
+3. **OpenCode Zen** : accepter une intégration qui ne fonctionne qu'à l'intérieur d'OpenCode (non recommandé) ?
+4. **LLM7 et AI Horde** : conserver le jeton public imposé par leur API (« unused », « 0000000000 ») comme « sans clé » ?

@@ -37,7 +37,7 @@ NoAgent ne demande **aucun compte** et **aucune clé API**. Il n'utilise aucun f
 | **Ollama** (local) | Sur votre PC | Aucune | `gpt-oss:20b`, `qwen3:8b` |
 | **LM Studio** (local) | Sur votre PC | Aucune | Selon le modèle chargé |
 | **OVHcloud AI Endpoints** | Anonyme, hébergé dans l'UE | 2 requêtes/min par IP et par modèle | `Qwen3.5-397B-A17B`, `gpt-oss-120b`, `Qwen3.8-27B` |
-| **Kilo Gateway** | Anonyme | 200 requêtes/h par IP | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| **Kilo Gateway** | Anonyme | 200 requêtes/h par IP | `nvidia/nemotron-3-ultra-550b-a55b:free`, `reflection/beam-free` (1 M de contexte), 14 modèles gratuits |
 | **AI Horde** (communautaire) | Jeton public `0000000000` | File d'attente variable | Modèles des volontaires |
 | **Pollinations** (texte) | Anonyme | Environ 1 requête / 45 s par IP | `openai-fast` |
 | **LLM7** | Jeton public `unused` | Instable : modèles « turbo » seulement | `gpt-oss:20b` |

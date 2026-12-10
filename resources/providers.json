@@ -33,10 +33,10 @@
       "suggestedModels": [
         "Qwen3.5-397B-A17B",
         "gpt-oss-120b",
-        "Qwen3.8-27B",
-        "Meta-Llama-3_3-70B-Instruct"
+        "DeepSeek-V4.1-Flash-1017",
+        "Qwen3.8-27B"
       ],
-      "note": "Modèles les plus puissants sans clé trouvés (Qwen3.5 397B, gpt-oss 120B). Accès anonyme : 2 requêtes par minute et par IP et par modèle. Hébergé dans l'UE. Liste lue en direct le 10/12/2026.",
+      "note": "Les modèles ouverts les plus puissants trouvés sans compte : Qwen3.5 397B (MoE), gpt-oss 120B, DeepSeek V4.1 Flash (1 M de contexte). Accès anonyme : 2 requêtes/min par IP et par modèle. Hébergé dans l'UE. Liste lue en direct le 10/12/2026. L'accès anonyme à chaque modèle reste à confirmer par une requête réelle.",
       "tier": "anonymous",
       "lastVerified": "2026-12-10"
     },
@@ -45,11 +45,12 @@
       "name": "Kilo Gateway",
       "baseUrl": "https://api.kilo.ai/api/gateway",
       "suggestedModels": [
+        "reflection/beam-free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
-        "nvidia/nemotron-3.5-super-vl:free",
+        "recursive/flint-v1.0:free",
         "kilo-auto/free"
       ],
-      "note": "Modèles gratuits « :free » sans compte : 200 requêtes par heure et par IP (limite publiée). ATTENTION : Kilo indique que les requêtes peuvent être journalisées par le fournisseur en amont et servir à l'amélioration de ses services. Ne pas envoyer de données sensibles.",
+      "note": "14 modèles gratuits sans compte (liste publique du 30/11/2026) : Nemotron 3 Ultra 550B, Beam (1 M de contexte), Flint, Ling, ERNIE 5.5 Flash, Nemotron 3.5 Super VL (vision), kilo-auto/free (routeur). 200 requêtes/h par IP. ATTENTION : les modèles NVIDIA sont journalisés (« ne pas soumettre de données personnelles ») et certains peuvent servir à améliorer le modèle.",
       "tier": "anonymous",
       "lastVerified": "2026-12-10"
     },
@@ -59,9 +60,10 @@
       "baseUrl": "https://oai.aihorde.net/v1",
       "anonymousKey": "0000000000",
       "suggestedModels": [
+        "Qwen/Qwen4-35B-A3B",
         "koboldcpp/gemma-4-12B-it"
       ],
-      "note": "Réseau communautaire : des volontaires fournissent leur GPU. Pas de compte requis (le jeton public « 0000000000 » est imposé par l'API). File d'attente variable ; les modèles changent selon les volontaires. Traitez chaque requête comme publique.",
+      "note": "Réseau communautaire : des volontaires fournissent leur GPU. Aucun compte requis (jeton public « 0000000000 » imposé par l'API). Les plus gros modèles en ligne sont d'environ 35 B paramètres : les modèles 70 B et plus affichent souvent zéro worker. File d'attente variable. Traitez chaque requête comme publique.",
       "tier": "anonymous",
       "lastVerified": "2026-12-10"
     },
