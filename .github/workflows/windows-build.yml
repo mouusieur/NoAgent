@@ -35,10 +35,26 @@ jobs:
         run: npm run typecheck
 
       - name: Compiler et packager (installeur NSIS + portable)
-        run: npm run dist:win
+        shell: bash
+        env:
+          DEBUG: electron-builder
+        run: |
+          set -o pipefail
+          npm run dist:win 2>&1 | tee packaging.log
 
       - name: Liste des artefacts
-        run: dir release
+        if: always()
+        shell: bash
+        run: ls -la release || true
+
+      - name: Journal de packaging (toujours publié)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaging-log
+          path: packaging.log
+          if-no-files-found: warn
+          retention-days: 14
 
       - uses: actions/upload-artifact@v4
         with:
