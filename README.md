@@ -63,7 +63,7 @@ Style néo-brutaliste arrondi : bordures franches, ombres décalées, coins gén
 
 ## Installation (Windows)
 
-**[Télécharger la pré-version v0.1.0-beta.1](https://github.com/mouusieur/NoAgent/releases/tag/v0.1.0-beta.1)** : page des releases GitHub, fichiers `.exe` joints.
+**[Télécharger la pré-version v0.1.0-beta.2](https://github.com/mouusieur/NoAgent/releases/tag/v0.1.0-beta.2)** : page des releases GitHub, fichiers `.exe` joints.
 
 1. Ouvrez la page de la release et téléchargez le `.exe` d'**installation** (choix du dossier, raccourcis bureau et menu Démarrer, désinstallation).
 2. Le `.exe` **portable** (sans installation) est joint à la même release.
