@@ -168,3 +168,159 @@ Demande de l'utilisateur : creuser beaucoup plus loin. Cette passe ajoute des ca
 2. **Puter.js** : accepter qu'un utilisateur final crée un compte Puter pour gagner des modèles Gemini 4 et Mistral Large 4 ?
 3. **OpenCode Zen** : accepter une intégration qui ne fonctionne qu'à l'intérieur d'OpenCode (non recommandé) ?
 4. **LLM7 et AI Horde** : conserver le jeton public imposé par leur API (« unused », « 0000000000 ») comme « sans clé » ?
+
+## 11. Troisième passe : GrexLabs et BlockRun (10/12/2026)
+
+Demande de l'utilisateur : vérifier GrexLabs et BlockRun, et être plus rigoureux.
+
+### 11.1 GrexLabs : **écarté**
+
+Les sites de GrexLabs annoncent « sans clé, sans compte, illimité, 320+ modèles ». Le dossier ne tient pas :
+
+- **Modèles fermés présentés comme gratuits.** Le catalogue listait `openai/gpt-5.5:free`, `anthropic/claude-opus-5:free`, `x_ai/grok-5:free`, `google/gemini-4-pro:free`. Le mainteneur de `mnfst/awesome-free-llm-apis` a refusé l'entrée (issue #270, 30/11/2026). GrexLabs a reconnu les « faux claims » et retiré ces modèles : ils exigent maintenant une clé, et sans clé la requête renvoie 401.
+- **« Illimité » contredit par les conditions.** Le mainteneur de `OuterSpacee/free-ai-apis` (issue #44, 4/12/2026) indique que les conditions fixent un **plafond quotidien** et que le site **ne dit pas qui opère la passerelle**. Refus : « Not planned ».
+- **Chiffres instables** : 314, 320, 304 modèles selon la page ; 31 puis 21 identifiants `:free`.
+- Le rapport de provenance du mainteneur (« open-weight, entraîné par le fournisseur, ou revendu sous accord déclaré ») n'est pas satisfait.
+
+Conclusion : non fiable. Je ne l'intègre pas.
+
+### 11.2 BlockRun : **candidat sérieux, périmètre limité aux modèles gratuits**
+
+Sérieux, parce que :
+- Entité identifiée : **BlockRun, Inc.**, société du Delaware. Conditions d'utilisation publiques (`blockrun.ai/terms`), contact `hello@blockrun.ai`, SDK open source (`BlockRunAI` sur GitHub, MIT).
+- Catalogue lu en direct : `GET https://blockrun.ai/api/v1/models` (lecture le 10/12/2026). Sur 9 modèles marqués `billing_mode: "free"` :
+
+| Modèle (id) | Statut `available` | Tools | Vision | Contexte |
+|---|---|---|---|---|
+| `nvidia/nemotron-3-ultra-550b` (550 B, 55 B actifs) | **true** | non indiqué | non | 1 M |
+| `nvidia/nemotron-3.5-lightning` (30 B-A3B) | **true** | non indiqué | non | 1 M |
+| `nvidia/nemotron-3.5-bolt` | **true** | **oui** | oui | 131 K |
+| `poolside/laguna-xs-2.1` (code) | **true** | **oui** | non | 131 K |
+| `thinkingmachines/inkling-2-small` | **true** | non indiqué | oui | 1 M |
+| `nvidia/nemotron-3-super-120b` | false | non indiqué | oui | 131 K |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | false | non indiqué | oui | 256 K |
+| `nvidia/minimax-m3.1-flash` | false | non indiqué | non | 1 M |
+| `stepfun/step-5-preview` | false | non indiqué | oui | 1 M |
+
+Donc **5 modèles gratuits joignables au moment de la lecture**, contre 2 à 4 dans les précédentes listes. Aucun n'est un modèle fermé de pointe.
+
+- **Accès** : sans clé, sans compte, sans portefeuille pour les modèles `billing_mode: "free"`. Les modèles payants demandent un portefeuille USDC (x402) ou un compte : **exclus de NoAgent**.
+- **Limite** : 30 req/min et 300 req/h **par IP** sur les modèles gratuits. Dépassement : `429 FREE_TIER_RATE_LIMITED`. Pool plein : `429 STREAM_FAILED` ou `FREE_MODEL_FAILED`, avec `Retry-After: 30`.
+- **Données** : BlockRun affirme qu'il ne « forme » pas sur les prompts et ne route pas vers un free tier qui permet l'entraînement. **Contradiction** : les Nemotron gratuits sont hébergés par NVIDIA, et la doc Kilo indique que les endpoints gratuits NVIDIA sont journalisés pour améliorer les produits (conditions « Trial use only »). À afficher dans l'application.
+
+**Vérification réseau** : le bac à sable ne joint pas `blockrun.ai` (curl code 000). Un appel de chat réel reste à faire sur une machine connectée.
+
+Décision à prendre : ajouter BlockRun au catalogue **uniquement pour ses 5 modèles gratuits** (`billing_mode: "free"`), en refusant tout modèle payant. Non appliqué : vous devez valider le périmètre avant ajout.
+
+### 11.3 Classement sans clé mis à jour
+
+1. Qwen3.5-397B-A17B (OVHcloud, 2 req/min/IP) : meilleure qualité ouverte, hébergée dans l'UE.
+2. Nemotron 3 Ultra 550B (Kilo et BlockRun, 1 M de contexte, données journalisées côté NVIDIA).
+3. gpt-oss-120b (OVHcloud).
+4. Nemotron 3.5 Bolt (BlockRun, tools et vision, rapide).
+5. Modèles locaux (Ollama, LM Studio), illimités.
+
+### 11.4 OpenCode Zen : position maintenue
+
+La question « point 3 » reste ouverte. La doc OpenCode réserve le free tier à son client : je ne l'intègre pas, même si la liste est publique.
+
+## 12. Quatrième passe : décisions et candidats écartés (10/12/2026)
+
+### 12.1 Décisions de l'utilisateur
+
+- **BlockRun : ajouté** au catalogue, limité à ses modèles `billing_mode: "free"` (sans clé, sans compte, sans portefeuille). Les 5 modèles listés sont joignables au moment de la lecture. Entrée : `resources/providers.json`, id `blockrun`, `rpm: 30`.
+- **Puter.js : refusé.** Un utilisateur final ne doit pas créer de compte pour accéder aux modèles.
+- **OpenCode Zen : non intégré** (la réponse « oui » visait Puter, pas Zen).
+- **Pas de commit** pour l'instant : la recherche continue.
+
+### 12.2 Candidats écartés pendant la quatrième passe
+
+| Candidat | Raison |
+|---|---|
+| **GrexLabs** | Voir section 11.1 (modèles fermés faussement gratuits, plafond quotidien, opérateur non identifié). |
+| **apisfreellm.com / llmapifree.com** (`free-ai`, ~35 B) | Sans clé, mais l'opérateur est anonyme, sans conditions ni politique de confidentialité (PR gaia-healers #350). Modèle « non censuré » sans couche de modération. Qualité jugée faible par des utilisateurs (NodeLoc, 25/11/2026). Deux domaines différents pour la même API. **Écarté.** |
+| **UnoRouter** (~200 modèles `:free`) | Sans carte, mais **connexion obligatoire** (Google, Discord ou GitHub) pour obtenir une clé. **Écarté** (compte requis). |
+| **Trinity Large Thinking** (Arcee, 398 B) | Gratuit seulement pendant la promo Kilo d'une semaine (avril 2026). Aujourd'hui payant sur Kilo ($0,25 / $0,80 par M). Licence annoncée Apache 2.0 par Kilo, OpenMDW 1.1 par Hugging Face : contradiction. **Écarté.** |
+| **Step 5 Preview** (StepFun, 600 B) | Gratuit seulement via des promos d'une semaine (Kilo, Nous Portal, Cline, OpenCode Zen, octobre 2026). Promos terminées. Le « twin » gratuit de Kilo indique que les prompts peuvent servir à l'entraînement. **Écarté.** |
+| **DeepSeek V4 Pro** (1,6 T) | Pas d'API gratuite : chat.deepseek.com gratuit mais avec compte. API payante. **Écarté.** |
+| **Kimi K3, GLM 5.2** | Accessibles gratuitement seulement via CNB CodeBuddy (compte, jusqu'au 31/12/2026) ou Kimchi (compte, crédits). Le plugin DSH relaie via OpenCode Zen et Kilo : dépend d'un client tiers. **Écarté.** |
+| **LLM7** (`api.llm7.io`) | **Contradictoire.** Sources de novembre 2026 : turbo sans clé confirmé en direct le 19/11. Mais sa doc du 20/11/2026 exige un jeton, et FreeLLMAPI ne le liste plus comme anonyme. **À revérifier, retrait probable.** |
+| **Pollinations** (`text.pollinations.ai`) | **Contradictoire.** L'accès anonyme aurait pris fin le 01/11/2026 (PR pacocartones #665), mais un test du 28/11 indique 1 réponse / 45 s par IP. Un seul modèle (GPT-OSS 20B). **À revérifier.** |
+
+### 12.3 Pépites réellement disponibles sans clé ni compte (état au 10/12/2026)
+
+| Modèle | Accès | Taille | Remarque |
+|---|---|---|---|
+| Qwen3.5-397B-A17B | OVHcloud anonyme, 2 req/min/IP | 397 B MoE, 262 K | Liste lue en direct. Meilleur gros modèle ouvert sans clé. |
+| DeepSeek V4.1 Flash (1017) | OVHcloud anonyme | 1 M de contexte | Déjà dans le catalogue. |
+| gpt-oss-120b | OVHcloud anonyme | 120 B | Déjà dans le catalogue. |
+| Nemotron 3 Ultra 550B | Kilo et BlockRun, gratuit | 550 B, 55 B actifs | Hébergé par NVIDIA : usage journalisé selon ses conditions d'essai. |
+| Nemotron 3.5 Bolt | BlockRun gratuit | petit, rapide | Tools et vision. |
+
+**Constat** : aucun modèle de pointe (GPT-6, Claude, Gemini 4, DeepSeek V4 Pro, Kimi K3, GLM 5.2) n'est accessible sans compte ni clé de manière stable. Les « pépites » sans clé sont des modèles ouverts de 30 B à 550 B, pas des modèles fermés de pointe.
+
+### 12.4 Ce qui reste à faire
+
+1. Tester réellement un appel de chat sur BlockRun, Kilo, OVHcloud depuis une machine connectée (le bac à sable ne joint pas ces hôtes).
+2. Revérifier LLM7 et Pollinations.
+3. Décider du retrait éventuel de `anonymousKey` (LLM7 « unused », AI Horde « 0000000000 »).
+
+## 13. Cinquième passe : Puter (10/12/2026)
+
+### 13.1 Ce que dit Puter (sources : developer.puter.com, docs.puter.com/user-pays-model, mises à jour nov.–déc. 2026)
+
+- Modèle « User-Pays » : **chaque utilisateur final doit se connecter avec son propre compte Puter**, qui couvre son usage (quota mensuel gratuit, puis proposition de payer).
+- Accès par le **SDK JavaScript** (`puter.ai.chat()`, `js.puter.com/v2/`), exécuté dans le navigateur. Ce n'est pas un endpoint HTTP avec jeton que le processus principal d'Electron peut appeler directement. La documentation mentionne une clé « OpenAI gratuite » mais je n'ai pas pu la lire.
+- Catalogue annoncé (400+ modèles, 70+ fournisseurs) : GPT-6 Luna, GPT-6.2 Astra, Claude Opus 5.5, Gemini 3.8 Flash, Grok 4.7, DeepSeek V4 Pro, GLM 5.4, Kimi K3, Qwen4-Max, Mistral Small 4, Llama 4 Maverick.
+- **Aucune vérification possible ici** : `js.puter.com` est injoignable depuis le bac à sable.
+
+### 13.2 Décision de l'utilisateur (à confirmer)
+
+L'utilisateur a dit « oui » à Puter (ce « oui » corrige sa réponse précédente, qui avait été lue comme un refus). **Conséquence : le critère « aucun compte exigé » n'est plus respecté pour Puter.** Ce point doit être confirmé explicitement avant intégration.
+
+### 13.3 Intégration « tous les fournisseurs » : points à trancher
+
+- Les candidats écartés pour des raisons de fiabilité ou de conditions d'utilisation (GrexLabs, apisfreellm, UnoRouter, Trinity, Step 5, LLM7, Pollinations) ne sont pas dignes d'intégration sans décision explicite.
+- **OpenCode Zen** : ses conditions réservent le free tier à son client officiel. Je ne l'intègre pas.
+
+### 13.4 Décisions finales (réponses de l'utilisateur)
+
+- **Puter : non.** Exclu. Le « oui » précédent est remplacé par ce refus.
+- **Périmètre : « tous, sauf OpenCode Zen ».** Interprété ainsi : tous les candidats réellement utilisables sans clé ni compte, y compris les douteux (GrexLabs, apisfreellm, LLM7, Pollinations). Exclus malgré tout :
+  - UnoRouter : clé requise pour les modèles `:free` (relevé de la recherche du 30/11/2026).
+  - Trinity Large, Step 5 Preview : plus gratuits (promos terminées).
+  - DeepSeek V4 Pro, Kimi K3, GLM 5.2 : accès gratuit seulement avec compte ou client tiers.
+  - OpenCode Zen : conditions réservées à son client.
+- **Intégré dans `resources/providers.json`** : GrexLabs (identifiants `:free` seulement) et apisfreellm (`free-ai`, 60 req/min, 10 000 req/jour, placeholder de clé). LLM7 et Pollinations étaient déjà présents.
+- **Non vérifié en direct** : aucun appel de chat réel (bac à sable sans accès à ces hôtes).
+
+## 14. Sixième passe : nouveaux projets (10/12/2026)
+
+### 14.1 Corrections de mes passes précédentes
+
+- **GrexLabs** : les identifiants `deepseek/deepseek-v4:free`, `google/gemma-4-31b-it:free`, `meta/llama-4-maverick:free` et `auto:free` ont été écrits sans être lus. Seul `auto` (free:true) a été vu. Corrigé : `suggestedModels` ne contient que `auto`. La note affirmait aussi un retrait de modèles fermés « entre mars et novembre 2026 » : non sourcé, supprimé.
+- **Pollinations** : retenu uniquement la voie legacy sans clé (`text.pollinations.ai/openai`, modèle `openai-fast`). L'API `gen.pollinations.ai` exige une clé (exclue). Publicités contextuelles possibles dans certaines réponses anonymes (page d'authentification de Pollinations).
+- **freeopenaiapikey.com** et **apisfreellm.com** : même service (modèle `free-ai`, 10 000 req/jour par IP, mêmes journaux). Une seule entrée : `apisfreellm`.
+
+### 14.2 Candidats examinés et écartés
+
+| Candidat | Raison |
+|---|---|
+| freeopenaiapikey.com | Même service qu'apisfreellm (doublon) |
+| keylessai.thryx.workers.dev | Proxy qui relaie Pollinations et ApiAirforce : amont non documenté |
+| ApiAirforce (api.airforce) | Compte et clé `sk-air-…` requis, même pour le palier gratuit |
+| Petals | Réseau pair-à-pair, client Python, sans API HTTP stable ; l'auteur déconseille les données sensibles |
+| keyless.run / Keyless (x402) | Paiement par appel en USDC |
+| Cohere, Upstage, OCR.space, NLP Cloud | Clé, compte, ou bac à sable seulement |
+| Hugging Face Inference, Fireworks, Mistral, Groq, OpenRouter, Gemini, Cloudflare, SambaNova, NVIDIA NIM | Clé ou compte (exclus depuis les passes précédentes) |
+
+### 14.3 Bilan
+
+Aucun nouveau fournisseur n'a passé tous les critères (sans clé, sans compte, source sérieuse, opérateur identifiable). La recherche rejoint les mêmes sources depuis plusieurs passes : le catalogue est proche de son maximum honnête.
+
+### 14.4 Points ouverts
+
+- **LLM7** : contradictoire (quickstart du 20/11/2026 : jeton requis ; sources du 27–28/11 : sans clé). À retirer si un appel anonyme échoue.
+- **BlockRun** : le garde-fou « gratuit seulement » n'est toujours pas appliqué dans le code. Un modèle payant renverrait une erreur sans en-tête de paiement, mais cela n'est pas vérifié.
+- **Aucun appel de chat réel** n'a été fait depuis le bac à sable.
+

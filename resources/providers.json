@@ -74,9 +74,9 @@
       "suggestedModels": [
         "openai-fast"
       ],
-      "note": "Point d'accès texte anonyme, sans clé. Environ une requête toutes les 45 secondes par IP. Un seul modèle exposé actuellement (openai-fast). Limites et modèles peuvent changer sans préavis.",
+      "note": "Voie legacy text.pollinations.ai/openai, sans clé : un seul modèle (openai-fast, GPT-OSS 20B hébergé sur OVH). Quota non publié. L'API actuelle gen.pollinations.ai exige une clé et est exclue. Le service annonce des publicités contextuelles dans certaines réponses anonymes. Vérifié par sondage le 16/11/2026 (source tierce) ; à retester.",
       "tier": "anonymous",
-      "lastVerified": "2026-12-10"
+      "lastVerified": "2026-11-16"
     },
     {
       "id": "llm7",
@@ -88,6 +88,47 @@
         "codestral-latest"
       ],
       "note": "Passerelle OpenAI-compatible. Sans clé, seuls les modèles « turbo » répondent ; les autres demandent une clé et sont refusés. LLM7 ne publie plus ses limites : accès instable, susceptible de s'arrêter sans préavis.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "blockrun",
+      "name": "BlockRun (modèles gratuits)",
+      "baseUrl": "https://blockrun.ai/api/v1",
+      "suggestedModels": [
+        "nvidia/nemotron-3-ultra-550b",
+        "nvidia/nemotron-3.5-bolt",
+        "poolside/laguna-xs-2.1",
+        "thinkingmachines/inkling-2-small",
+        "nvidia/nemotron-3.5-lightning"
+      ],
+      "note": "BlockRun, Inc. (Delaware) : seuls les modèles billing_mode « free » sont utilisables, sans clé, compte ni portefeuille. Limite : 30 req/min et 300 req/h par IP ; dépassement = 429 FREE_TIER_RATE_LIMITED. Les modèles payants (USDC via x402) sont exclus. Données : BlockRun affirme ne pas entraîner dessus, mais les Nemotron gratuits sont hébergés par NVIDIA (conditions « Trial use only », usage journalisé). Liste lue en direct le 10/12/2026.",
+      "tier": "anonymous",
+      "rpm": 30,
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "grexlabs",
+      "name": "GrexLabs (modèles :free)",
+      "baseUrl": "https://www.grexlabs.in/api/v1",
+      "suggestedModels": [
+        "auto"
+      ],
+      "note": "Identifiant « auto » marqué free:true dans /api/v1/models (lu le 10/12/2026). Les autres modèles de ce catalogue sont payants (prix > 0). Opérateur non identifié ; l'annonce « illimité » n'est pas étayée (une issue de mnfst/awesome-free-llm-apis, #270, est fermée « not planned »). Accès anonyme réel non testé. À retirer si un appel anonyme exige une clé.",
+      "tier": "anonymous",
+      "lastVerified": "2026-12-10"
+    },
+    {
+      "id": "apisfreellm",
+      "name": "apisfreellm (free-ai, 35 B)",
+      "baseUrl": "https://api.apisfreellm.com/v1",
+      "anonymousKey": "free",
+      "suggestedModels": [
+        "free-ai"
+      ],
+      "rpm": 60,
+      "rpd": 10000,
+      "note": "Modèle free-ai (~35 B), présenté par l'opérateur comme « non censuré » : pas de couche de modération, deux règles fixes (pas de contenu sexuel mineurs, pas d'instructions d'armes de destruction massive). Sans clé (toute chaîne est acceptée, selon la documentation de l'opérateur). Limites par IP : 1 req/s, 2 en parallèle, 10 000 req/jour. Journalise IP, User-Agent et tailles. Opérateur anonyme ; une PR tierce note « pas de conditions ni de politique de confidentialité publiées ». Même service que freeopenaiapikey.com (une seule entrée). Ne pas y envoyer de données sensibles.",
       "tier": "anonymous",
       "lastVerified": "2026-12-10"
     }
