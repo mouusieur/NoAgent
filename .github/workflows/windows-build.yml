@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   build:
@@ -64,6 +65,27 @@ jobs:
             release/*.blockmap
           if-no-files-found: error
           retention-days: 30
+
+      - name: En cas d'échec, publier l'extrait d'erreur sur la PR
+        if: failure() && github.event_name == 'pull_request'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          {
+            echo "### Échec du packaging Windows (diagnostic automatique)"
+            echo ""
+            echo "Lignes d'erreur :"
+            echo '```'
+            grep -n -iE "error|fail|cannot|exception" packaging.log | cut -c1-400 | head -60 || true
+            echo '```'
+            echo "Fin du journal :"
+            echo '```'
+            tail -n 80 packaging.log | cut -c1-400 || true
+            echo '```'
+          } > excerpt.md
+          gh pr comment "$PR_NUMBER" --body-file excerpt.md
 
       - name: Publier la release (tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
