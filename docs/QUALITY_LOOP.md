@@ -28,3 +28,8 @@ Voir la section « Journal » en bas de ce fichier, mise à jour à chaque étap
 
 | Étape | Itération | Note | Points faibles relevés |
 |---|---|---|---|
+| Étape 1 — renderer néo-brutaliste | 1 | **7/10** (seuil 9 non atteint) | Pas de tests renderer (plafond 7). Captures Chromium sur données simulées, thème clair seulement. Processus Electron réel non exécuté. Thème sombre et approbation non capturés. |
+| Étape 2 — distribution Windows | 1 | **8/10** (seuil 9 non atteint) | Build CI vert sur `windows-latest` : tests, typage, NSIS et portable produits (`cairn-windows`, 115 Mo). Installeur non lancé sur Windows. Cause d'échec corrigée : `publisherName` absent du schéma electron-builder 26.18. Signature absente (avertissement SmartScreen). |
+| Étape 3 — backend complet | 0 | **non noté** | Journal, client MCP, outils git et http, `providers/index` non écrits. MCP exigé par le cahier des charges : absent. |
+
+Décision : la boucle n'est PAS validée. Aucune étape n'atteint 9/10. La publication sur `main` est suspendue jusqu'à la fin de l'étape 3 et des tests renderer.
